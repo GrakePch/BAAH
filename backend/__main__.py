@@ -6,6 +6,8 @@ import socket
 
 import uvicorn
 
+from .app import app
+
 
 def _resolve_port(port: int) -> int:
     if port != 0:
@@ -22,7 +24,7 @@ def main() -> None:
     args = parser.parse_args()
     port = _resolve_port(args.port)
     print(f"BAAH backend listening on http://{args.host}:{port}", flush=True)
-    uvicorn.run("backend.app:app", host=args.host, port=port, reload=False)
+    uvicorn.run(app, host=args.host, port=port, reload=False)
 
 
 if __name__ == "__main__":

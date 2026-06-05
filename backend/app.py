@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +25,29 @@ from .config_service import (
     save_software_config,
 )
 from .task_service import task_log_hub
+
+
+def _frontend_dist_path() -> Path:
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False):
+        executable_dir = Path(sys.executable).resolve().parent
+        bundle_dir = Path(getattr(sys, "_MEIPASS", executable_dir)).resolve()
+        candidates.extend(
+            [
+                bundle_dir / "frontend" / "dist",
+                executable_dir / "frontend" / "dist",
+            ]
+        )
+    candidates.extend(
+        [
+            Path.cwd() / "frontend" / "dist",
+            Path(__file__).resolve().parents[1] / "frontend" / "dist",
+        ]
+    )
+    for candidate in candidates:
+        if (candidate / "index.html").exists():
+            return candidate
+    return candidates[0]
 
 
 def create_app() -> FastAPI:
@@ -108,7 +132,7 @@ def create_app() -> FastAPI:
     def api_task_log_stream(name: str):
         return task_log_hub.stream(name)
 
-    frontend_dist = Path("frontend") / "dist"
+    frontend_dist = _frontend_dist_path()
     assets_dir = frontend_dist / "assets"
     if assets_dir.exists():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="react-assets")

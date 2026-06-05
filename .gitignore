@@ -139,6 +139,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+.venv-build/
 env/
 venv/
 ENV/
@@ -187,5 +188,5 @@ output/
 frontend/node_modules/
 frontend/dist/
 
-# requirforyou.py generated files
-requirforyou.txt
+# requireforyou.py generated files
+requireforyou.txt

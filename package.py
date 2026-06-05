@@ -14,7 +14,6 @@ import shutil
 import os
 import subprocess
 from pathlib import Path
-import nicegui
 import time
 import pponnxcr
 import platform
@@ -24,7 +23,7 @@ import traceback
 
 # 打印 pyinstaller 和 setuptools 版本号
 try:
-    import pyinstaller
+    import PyInstaller as pyinstaller
     import setuptools
     print(f"pyinstaller version: {pyinstaller.__version__}")
     print(f"setuptools version: {setuptools.__version__}")
@@ -147,13 +146,42 @@ def package_build_frontend():
     if not package_json.exists():
         print("frontend/package.json 不存在，跳过 React build")
         return False
+    npm_cmd = shutil.which("npm.cmd") or shutil.which("npm")
+    if not npm_cmd:
+        print("npm not found, skip bundling frontend/dist")
+        return False
     try:
-        subprocess.check_call(["npm", "install"], cwd=frontend_dir)
-        subprocess.check_call(["npm", "run", "build"], cwd=frontend_dir)
+        subprocess.check_call([npm_cmd, "install"], cwd=frontend_dir)
+        subprocess.check_call([npm_cmd, "run", "build"], cwd=frontend_dir)
         return True
     except Exception as e:
         print(f"React frontend build failed, skip bundling frontend/dist: {e}")
         return False
+
+PYINSTALLER_EXCLUDES = [
+    "torch",
+    "torchvision",
+    "torchaudio",
+    "functorch",
+    "triton",
+    "cupy",
+    "cupyx",
+    "cupy_backends",
+    "numba",
+    "llvmlite",
+    "pandas",
+    "matplotlib",
+    "IPython",
+    "jedi",
+    "pytest",
+    "scipy",
+    "botocore",
+    "boto3",
+]
+
+def package_extend_excludes(cmd):
+    for module_name in PYINSTALLER_EXCLUDES:
+        cmd.extend(["--exclude-module", module_name])
 
 # ====================开始====================
 
@@ -170,30 +198,39 @@ package_remove_folder("./dist")
 frontend_built = package_build_frontend()
 
 
-# 打包GUI
+# 打包 React/FastAPI 启动器
 guicmd = [
-    'pyinstaller',
-    'jsoneditor.py',
-    '-n', 'BAAH',  # 1.11.0 GUI包含了script内容，把GUI打包为BAAH.exe
+    sys.executable,
+    '-m',
+    'PyInstaller',
+    'react_launcher.py',
+    '-n', 'BAAH',
     # '--windowed', # prevent console appearing, only use with ui.run(native=True, ...)
-    '--add-data', f'{Path(nicegui.__file__).parent}{os.pathsep}nicegui',
     '--add-data', f'{Path(pponnxcr.__file__).parent}{os.pathsep}pponnxcr',
+    '--hidden-import', 'backend.app',
+    '--hidden-import', 'uvicorn.loops.auto',
+    '--hidden-import', 'uvicorn.protocols.http.auto',
+    '--hidden-import', 'uvicorn.protocols.websockets.auto',
+    '--hidden-import', 'uvicorn.lifespan.on',
     '--icon', './DATA/icons/aris.ico',
     '-y'
 ]
+package_extend_excludes(guicmd)
 if frontend_built:
     guicmd.extend(['--add-data', f'frontend/dist{os.pathsep}frontend/dist'])
-subprocess.call(guicmd)
+subprocess.check_call(guicmd)
 
 # 打包update.py，名字为BAAH_UPDATE
 updatecmd = [
-    'pyinstaller',
+    sys.executable,
+    '-m',
+    'PyInstaller',
     'update.py',
     '-n', 'BAAH_UPDATE',
     '--icon', './DATA/icons/kayoko.ico',
     '-y'
 ]
-subprocess.call(updatecmd)
+subprocess.check_call(updatecmd)
 
 # 当前目录
 print("当前目录：", os.getcwd())

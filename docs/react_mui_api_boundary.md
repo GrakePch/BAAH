@@ -32,6 +32,20 @@ python -m backend --host 127.0.0.1 --port 8000
 
 The backend serves `frontend/dist` when it exists.
 
+## Packaged app boundary
+
+`react_launcher.py` is the Windows exe entrypoint. It preserves the old
+`BAAH.exe config.json` command-line task mode, but the default no-argument app
+startup now runs FastAPI and opens the React UI.
+
+`package.py` builds `frontend/dist`, bundles it through PyInstaller, and packages
+`react_launcher.py` as `BAAH.exe`.
+
+Use a clean build virtual environment for release packaging. A global Python
+environment that contains optional GPU/ML packages such as `torch`, `cupy`, or
+`torchaudio` can make PyInstaller collect gigabytes of unrelated CUDA files.
+`package.py` also excludes those optional modules explicitly as a guardrail.
+
 ## Electron boundary
 
 Electron is not introduced in this branch.
