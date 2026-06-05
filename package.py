@@ -141,6 +141,20 @@ def package_remove_folder(path):
     except Exception as e:
         print(f"{path}删除时出错!")
 
+def package_build_frontend():
+    frontend_dir = Path("frontend")
+    package_json = frontend_dir / "package.json"
+    if not package_json.exists():
+        print("frontend/package.json 不存在，跳过 React build")
+        return False
+    try:
+        subprocess.check_call(["npm", "install"], cwd=frontend_dir)
+        subprocess.check_call(["npm", "run", "build"], cwd=frontend_dir)
+        return True
+    except Exception as e:
+        print(f"React frontend build failed, skip bundling frontend/dist: {e}")
+        return False
+
 # ====================开始====================
 
 config_version = myversion
@@ -152,6 +166,8 @@ package_download_aria2(platformstr="Windows")
 
 
 package_remove_folder("./dist")
+
+frontend_built = package_build_frontend()
 
 
 # 打包GUI
@@ -165,6 +181,8 @@ guicmd = [
     '--icon', './DATA/icons/aris.ico',
     '-y'
 ]
+if frontend_built:
+    guicmd.extend(['--add-data', f'frontend/dist{os.pathsep}frontend/dist'])
 subprocess.call(guicmd)
 
 # 打包update.py，名字为BAAH_UPDATE
@@ -245,4 +263,3 @@ for dirpath, dirnames, filenames in os.walk(startdir):
 
 print(f"完成，压缩包./dist/BAAH{config_version}_update.zip已生成")
 print(f"压缩包大小为{os.path.getsize(f'./dist/BAAH{config_version}_update.zip')/1024/1024:.2f}MB")
-

@@ -5,16 +5,15 @@ import math
 from modules.configs.MyConfig import config
 import numpy as np
 from typing import Tuple
-from pponnxcr import TextSystem
 import time
 from os.path import exists
 from math import isnan
 from enum import Enum
 import os
 
-OCR_SYS_EN = TextSystem('en')
-OCR_SYS_ZHT = TextSystem('zht')
-OCR_SYS_ZHS = TextSystem('zhs')
+OCR_SYS_EN = None
+OCR_SYS_ZHT = None
+OCR_SYS_ZHS = None
 
 class OCR_LANG(Enum):
     """
@@ -23,6 +22,28 @@ class OCR_LANG(Enum):
     EN = 1
     ZHT = 2
     ZHS = 3
+
+def _get_ocr_system(ocr_lang):
+    global OCR_SYS_EN, OCR_SYS_ZHT, OCR_SYS_ZHS
+    try:
+        from pponnxcr import TextSystem
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "pponnxcr is required for OCR functions. Install dependencies with "
+            "`py -m pip install -r requirements.txt` or `py -m pip install pponnxcr==2.0`."
+        ) from exc
+
+    if ocr_lang == OCR_LANG.ZHS:
+        if OCR_SYS_ZHS is None:
+            OCR_SYS_ZHS = TextSystem('zhs')
+        return OCR_SYS_ZHS
+    if ocr_lang == OCR_LANG.ZHT:
+        if OCR_SYS_ZHT is None:
+            OCR_SYS_ZHT = TextSystem('zht')
+        return OCR_SYS_ZHT
+    if OCR_SYS_EN is None:
+        OCR_SYS_EN = TextSystem('en')
+    return OCR_SYS_EN
 
 def get_similarity(img1, img2):
     """img1: MatLike, img2: MatLike"""
@@ -244,11 +265,7 @@ def ocr_pic_area(image_mat, fromx, fromy, tox, toy, multi_lines = False, ocr_lan
     axis in image is x: from left to right, y: from top to bottom
     
     """
-    ocr_sys = OCR_SYS_EN
-    if ocr_lang == OCR_LANG.ZHS:
-        ocr_sys = OCR_SYS_ZHS
-    elif ocr_lang == OCR_LANG.ZHT:
-        ocr_sys = OCR_SYS_ZHT
+    ocr_sys = _get_ocr_system(ocr_lang)
     fromx = int(fromx)
     fromy = int(fromy)
     tox = int(tox)

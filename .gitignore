@@ -181,6 +181,9 @@ cython_debug/
 BAAH_CONFIGS/
 !BAAH_CONFIGS/example.json
 .nicegui
+.ai/
+frontend/node_modules/
+frontend/dist/
 
 # requirforyou.py generated files
 requirforyou.txt

@@ -1,0 +1,71 @@
+import { Alert, CssBaseline, Snackbar, useMediaQuery } from '@mui/material';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { useEffect, useMemo, useState } from 'react';
+import { Route, Routes } from 'react-router';
+import { api } from './api/client';
+import AppShell from './components/AppShell';
+import ConfigPanelPage from './pages/ConfigPanelPage';
+import HomePage from './pages/HomePage';
+
+type ThemeMode = 'light' | 'dark' | 'system';
+
+function normalizeThemeMode(value: unknown): ThemeMode {
+  return value === 'light' || value === 'dark' || value === 'system' ? value : 'system';
+}
+
+export default function App() {
+  const [mode, setMode] = useState<ThemeMode>('system');
+  const [notice, setNotice] = useState<string>('');
+  const prefersDark = useMediaQuery('(prefers-color-scheme: dark)');
+  const resolvedMode: 'light' | 'dark' = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getSoftwareConfig()
+      .then((payload) => {
+        if (active) setMode(normalizeThemeMode(payload.softwareConfig.DARK_MODE));
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+  const theme = useMemo(
+    () =>
+      createTheme({
+        palette: {
+          mode: resolvedMode,
+          primary: { main: resolvedMode === 'dark' ? '#64b5f6' : '#1565c0' },
+          secondary: { main: resolvedMode === 'dark' ? '#81c784' : '#2e7d32' },
+          background:
+            resolvedMode === 'dark'
+              ? { default: '#101418', paper: '#171c22' }
+              : { default: '#f5f7fb', paper: '#ffffff' },
+        },
+        shape: { borderRadius: 6 },
+        typography: {
+          fontFamily: '"Segoe UI", "Noto Sans SC", Arial, sans-serif',
+          button: { textTransform: 'none', letterSpacing: 0 },
+        },
+      }),
+    [resolvedMode],
+  );
+
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<HomePage setMode={setMode} notify={setNotice} />} />
+          <Route path="/panel/:name" element={<ConfigPanelPage notify={setNotice} />} />
+        </Routes>
+      </AppShell>
+      <Snackbar open={Boolean(notice)} autoHideDuration={3200} onClose={() => setNotice('')}>
+        <Alert severity="info" onClose={() => setNotice('')}>
+          {notice}
+        </Alert>
+      </Snackbar>
+    </ThemeProvider>
+  );
+}

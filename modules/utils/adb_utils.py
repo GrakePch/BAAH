@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import traceback
 from modules.configs.MyConfig import config
@@ -41,7 +42,22 @@ def get_config_adb_path(use_config=None):
     # 如果传入指定的配置文件，就使用指定的配置文件
     if use_config:
         target_config = use_config
-    return target_config.userconfigdict['ADB_PATH']
+    adb_path = str(target_config.userconfigdict['ADB_PATH']).strip()
+    while len(adb_path) >= 2 and adb_path[0] == adb_path[-1] and adb_path[0] in ("'", '"'):
+        adb_path = adb_path[1:-1].strip()
+    adb_path = os.path.expandvars(os.path.expanduser(adb_path))
+
+    if os.path.basename(adb_path) == adb_path:
+        resolved_adb = shutil.which(adb_path)
+        return resolved_adb or adb_path
+
+    normalized_adb_path = os.path.abspath(adb_path)
+    if not os.path.exists(normalized_adb_path):
+        raise FileNotFoundError(istr({
+            CN: f"ADB_PATH 指向的 adb 不存在: {normalized_adb_path}，请在配置中填写正确的 adb.exe 路径",
+            EN: f"ADB executable configured by ADB_PATH does not exist: {normalized_adb_path}. Please set a valid adb.exe path"
+        }))
+    return normalized_adb_path
 
 
 # 判断是否有TARGET_PORT这个配置项
