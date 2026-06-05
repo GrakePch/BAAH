@@ -83,7 +83,7 @@ export default function ConfigPanelPage({ notify }: Props) {
     <Box sx={{ height: 'calc(100vh - 53px)', display: 'grid', gridTemplateRows: '64px 1fr', minHeight: 0, bgcolor: 'background.default' }}>
       <TopBar detail={detail} task={task} texts={detail.texts} onFieldChange={updateField} onSave={() => save().catch((error: Error) => notify(error.message))} onRun={() => run().catch((error: Error) => notify(error.message))} onStop={() => stop().catch((error: Error) => notify(error.message))} />
 
-      <Box sx={{ minHeight: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '260px minmax(360px, 1fr) 360px' }, bgcolor: 'background.default' }}>
+      <Box sx={{ minHeight: 0, overflow: 'hidden', display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: '260px minmax(0, 1fr) 360px' }, bgcolor: 'background.default' }}>
         <Sidebar sections={sections} selectedSectionId={selectedSection?.id ?? ''} selectedTab={selectedTab} texts={detail.texts} onSectionChange={setSelectedSectionId} onTabChange={setSelectedTab} />
         <ContentPanel detail={detail} logs={logs} selectedSection={selectedSection} texts={detail.texts} onFieldChange={updateField} onRunTask={(taskName) => run(taskName).catch((error: Error) => notify(error.message))} />
       </Box>

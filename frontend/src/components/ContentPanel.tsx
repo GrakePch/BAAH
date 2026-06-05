@@ -20,9 +20,9 @@ interface Props {
 export default function ContentPanel({ detail, logs, selectedSection, texts, onFieldChange, onRunTask }: Props) {
   return (
     <>
-      <Box sx={{ overflow: 'auto', p: 2, bgcolor: 'background.default' }}>{selectedSection && <SectionEditor section={selectedSection} detail={detail} texts={texts} onChange={onFieldChange} onRunTask={onRunTask} />}</Box>
+      <Box sx={{ minWidth: 0, overflow: 'auto', p: 2, bgcolor: 'background.default' }}>{selectedSection && <SectionEditor section={selectedSection} detail={detail} texts={texts} onChange={onFieldChange} onRunTask={onRunTask} />}</Box>
 
-      <Box sx={{ minHeight: 0, display: 'grid', gridTemplateRows: 'minmax(120px, 35%) 1fr', borderLeft: { lg: '1px solid' }, borderColor: 'divider', bgcolor: 'background.paper' }}>
+      <Box sx={{ minWidth: 0, minHeight: 0, overflow: 'hidden', display: 'grid', gridTemplateRows: 'minmax(120px, 35%) 1fr', borderLeft: { lg: '1px solid' }, borderColor: 'divider', bgcolor: 'background.paper' }}>
         <Box sx={{ p: 2, overflow: 'auto' }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>
             {t(texts, 'text_description', 'Description')}
