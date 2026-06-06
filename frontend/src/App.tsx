@@ -5,7 +5,6 @@ import { Route, Routes } from 'react-router';
 import { api } from './api/client';
 import AppShell from './components/AppShell';
 import ConfigPanelPage from './pages/ConfigPanelPage';
-import HomePage from './pages/HomePage';
 
 type ThemeMode = 'light' | 'dark' | 'system';
 
@@ -48,6 +47,31 @@ export default function App() {
           fontFamily: '"Segoe UI", "Noto Sans SC", Arial, sans-serif',
           button: { textTransform: 'none', letterSpacing: 0 },
         },
+        components: {
+          MuiCssBaseline: {
+            styleOverrides: {
+              html: {
+                colorScheme: resolvedMode,
+                scrollbarColor: resolvedMode === 'dark' ? '#46515e #171c22' : '#b8c2cc #f5f7fb',
+              },
+              '*::-webkit-scrollbar': {
+                width: 10,
+                height: 10,
+              },
+              '*::-webkit-scrollbar-track': {
+                backgroundColor: resolvedMode === 'dark' ? '#171c22' : '#f5f7fb',
+              },
+              '*::-webkit-scrollbar-thumb': {
+                backgroundColor: resolvedMode === 'dark' ? '#46515e' : '#b8c2cc',
+                borderRadius: 8,
+                border: `2px solid ${resolvedMode === 'dark' ? '#171c22' : '#f5f7fb'}`,
+              },
+              '*::-webkit-scrollbar-thumb:hover': {
+                backgroundColor: resolvedMode === 'dark' ? '#5b6876' : '#9aa7b4',
+              },
+            },
+          },
+        },
       }),
     [resolvedMode],
   );
@@ -57,8 +81,8 @@ export default function App() {
       <CssBaseline />
       <AppShell>
         <Routes>
-          <Route path="/" element={<HomePage setMode={setMode} notify={setNotice} />} />
-          <Route path="/panel/:name" element={<ConfigPanelPage notify={setNotice} />} />
+          <Route path="/" element={<ConfigPanelPage defaultView="profile" setMode={setMode} notify={setNotice} />} />
+          <Route path="/panel/:name" element={<ConfigPanelPage defaultView="daily" setMode={setMode} notify={setNotice} />} />
         </Routes>
       </AppShell>
       <Snackbar open={Boolean(notice)} autoHideDuration={3200} onClose={() => setNotice('')}>

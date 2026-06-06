@@ -10,6 +10,7 @@ interface PanelProps {
   section: ConfigSection;
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
+  hideTitle?: boolean;
 }
 
 const LIST_CONFIGS: Record<string, StructuredListConfig> = {
@@ -42,13 +43,13 @@ const LIST_CONFIGS: Record<string, StructuredListConfig> = {
   NORMAL: raidListConfig(['config_location', 'config_level', 'config_times'], [1, 1, -99]),
 };
 
-export function LoginPanel({ detail, section, texts, onChange }: PanelProps) {
+export function LoginPanel({ detail, section, texts, onChange, hideTitle = false }: PanelProps) {
   const enabledField = findField(section, 'USE_OBJ_FLOW_WHEN_LOGIN');
   const flowField = findField(section, 'OBJ_FLOW_WHEN_LOGIN');
 
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       {enabledField && (
         <FormControlLabel
           control={<Switch checked={Boolean(detail.config.USE_OBJ_FLOW_WHEN_LOGIN)} onChange={(event) => onChange('USE_OBJ_FLOW_WHEN_LOGIN', event.target.checked)} />}
@@ -61,7 +62,7 @@ export function LoginPanel({ detail, section, texts, onChange }: PanelProps) {
   );
 }
 
-export function UserTaskPanel({ detail, section, texts, onChange }: PanelProps) {
+export function UserTaskPanel({ detail, section, texts, onChange, hideTitle = false }: PanelProps) {
   const textField = findField(section, 'USER_DEF_TASKS');
   const enabledField = findField(section, 'USE_OBJ_USER_DEFINE_TASK');
   const flowField = findField(section, 'OBJ_USER_DEFINE_TASK');
@@ -69,7 +70,7 @@ export function UserTaskPanel({ detail, section, texts, onChange }: PanelProps) 
 
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       {enabledField && (
         <FormControlLabel
           control={<Switch checked={useFlow} onChange={(event) => onChange('USE_OBJ_USER_DEFINE_TASK', event.target.checked)} />}
@@ -83,7 +84,7 @@ export function UserTaskPanel({ detail, section, texts, onChange }: PanelProps) 
   );
 }
 
-export function TimetablePanel({ detail, section, texts, onChange }: PanelProps) {
+export function TimetablePanel({ detail, section, texts, onChange, hideTitle = false }: PanelProps) {
   const smartField = findField(section, 'SMART_TIMETABLE');
   const taskField = findField(section, 'TIMETABLE_TASK');
   const picField = findField(section, 'TIMETABLE_SPECIAL_STUDENT_PIC');
@@ -92,7 +93,7 @@ export function TimetablePanel({ detail, section, texts, onChange }: PanelProps)
 
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       {smartField && <ConfigField field={smartField} value={detail.config.SMART_TIMETABLE} onChange={onChange} />}
       {smart ? (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}>
@@ -117,11 +118,11 @@ export function ShopPanel({ detail, section, texts, onChange }: PanelProps) {
   );
 }
 
-export function OneClickRaidPanel({ detail, section, texts, onChange }: PanelProps) {
+export function OneClickRaidPanel({ detail, section, texts, onChange, hideTitle = false }: PanelProps) {
   const duringEvent = Boolean(detail.config.DO_ONE_CLICK_RAID_ONLY_DURING_EVENT);
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       {section.fields.map((field) => {
         if (field.key === 'DO_ONE_CLICK_RAID_ONLY_DURING_NORMAL_TRIPLE' || field.key === 'DO_ONE_CLICK_RAID_ONLY_DURING_HARD_TRIPLE') {
           return duringEvent ? <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} /> : null;

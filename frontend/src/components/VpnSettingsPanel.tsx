@@ -8,9 +8,10 @@ interface Props {
   section: ConfigSection;
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
+  hideTitle?: boolean;
 }
 
-export default function VpnSettingsPanel({ detail, section, texts, onChange }: Props) {
+export default function VpnSettingsPanel({ detail, section, texts, onChange, hideTitle = false }: Props) {
   const useVpnField = findField(section, 'USE_VPN');
   const closeVpnField = findField(section, 'CLOSE_VPN');
   const startFlowField = findField(section, 'OBJ_ACTIONS_VPN_START');
@@ -18,9 +19,11 @@ export default function VpnSettingsPanel({ detail, section, texts, onChange }: P
 
   return (
     <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start' }}>
-      <Typography variant="h6" sx={{ fontWeight: 700, borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
-        {section.title}
-      </Typography>
+      {!hideTitle && (
+        <Typography variant="h6" sx={{ fontWeight: 700, borderBottom: '1px solid', borderColor: 'divider', pb: 1 }}>
+          {section.title}
+        </Typography>
+      )}
 
       {useVpnField && (
         <FormControlLabel

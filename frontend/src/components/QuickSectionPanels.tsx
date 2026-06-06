@@ -10,6 +10,7 @@ interface PanelProps {
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
   onRunTask: (taskName: string) => void;
+  hideTitle?: boolean;
 }
 
 const QUICK_TASK_ROWS: Array<Array<{ taskName: string; labelKey: string }>> = [
@@ -34,10 +35,10 @@ const COLORS = [
   { key: 'purple', labelKey: 'team_purple' },
 ] as const;
 
-export function QuickRunPanel({ section, texts, onRunTask }: Pick<PanelProps, 'section' | 'texts' | 'onRunTask'>) {
+export function QuickRunPanel({ section, texts, onRunTask, hideTitle = false }: Pick<PanelProps, 'section' | 'texts' | 'onRunTask' | 'hideTitle'>) {
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       <Typography variant="body2" color="text.secondary">
         {t(texts, 'config_desc_quick_call_task', '')}
       </Typography>
@@ -56,13 +57,13 @@ export function QuickRunPanel({ section, texts, onRunTask }: Pick<PanelProps, 's
   );
 }
 
-export function ExplorePanel({ detail, section, texts, onChange, onRunTask }: PanelProps) {
+export function ExplorePanel({ detail, section, texts, onChange, onRunTask, hideTitle = false }: PanelProps) {
   const autoTeam = Boolean(detail.config.EXPLORE_AUTO_TEAM);
   const rainbowTeams = Boolean(detail.config.EXPLORE_RAINBOW_TEAMS);
 
   return (
     <Box sx={{ display: 'grid', gap: 2 }}>
-      <SectionTitle title={section.title} />
+      {!hideTitle && <SectionTitle title={section.title} />}
       <Typography variant="body2" color="text.secondary">
         {t(texts, 'desc_team_strength', '')}
       </Typography>

@@ -1,8 +1,8 @@
-import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
 import type { JsonValue } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
 
@@ -45,14 +45,24 @@ interface Props {
   taskActivate: JsonValue | undefined;
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
+  onOpenTaskSettings?: (taskName: string) => void;
+  canOpenTaskSettings?: (taskName: string) => boolean;
 }
 
-export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange }: Props) {
+export interface TaskOrderListHandle {
+  openTaskPicker: () => void;
+}
+
+const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderList({ taskOrder, taskActivate, texts, onChange, onOpenTaskSettings, canOpenTaskSettings }, ref) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [taskPickerOpen, setTaskPickerOpen] = useState(false);
   const order = normalizeTaskOrder(taskOrder);
   const activate = normalizeTaskActivate(taskActivate, order.length);
   const options = useMemo(() => Array.from(new Set([...DEFAULT_TASK_NAMES, ...order])).filter(Boolean), [order]);
+
+  useImperativeHandle(ref, () => ({
+    openTaskPicker: () => setTaskPickerOpen(true),
+  }));
 
   const commit = (nextOrder: string[], nextActivate: boolean[]) => {
     onChange('TASK_ORDER', nextOrder);
@@ -87,20 +97,6 @@ export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange
 
   return (
     <Box sx={{ gridColumn: '1 / -1', display: 'grid', gap: 1.25 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-        <Box>
-          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-            {t(texts, 'setting_task_order', 'Task order')}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {t(texts, 'button_enable', 'Enable')} / {t(texts, 'config_task', 'Task')}
-          </Typography>
-        </Box>
-        <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={() => setTaskPickerOpen(true)}>
-          {t(texts, 'button_add', 'Add')} {t(texts, 'config_task', 'task')}
-        </Button>
-      </Box>
-
       <Dialog open={taskPickerOpen} onClose={() => setTaskPickerOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>{`${t(texts, 'button_add', 'Add')} ${t(texts, 'config_task', 'task')}`}</DialogTitle>
         <DialogContent>
@@ -130,50 +126,61 @@ export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange
       </Dialog>
 
       <Box sx={{ display: 'grid', gap: 0.75 }}>
-        {order.map((taskName, index) => (
-          <Box
-            key={`${taskName}-${index}`}
-            draggable
-            onDragStart={() => setDragIndex(index)}
-            onDragOver={(event) => event.preventDefault()}
-            onDrop={(event) => {
-              event.preventDefault();
-              if (dragIndex !== null) moveTask(dragIndex, index);
-              setDragIndex(null);
-            }}
-            onDragEnd={() => setDragIndex(null)}
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: '40px 32px minmax(180px, 1fr) 40px',
-              alignItems: 'center',
-              gap: 1,
-              p: 1,
-              border: '1px solid',
-              borderColor: dragIndex === index ? 'primary.main' : 'divider',
-              borderRadius: 1,
-              bgcolor: 'background.paper',
-              cursor: 'grab',
-              '&:hover': {
-                bgcolor: 'action.hover',
-              },
-            }}
-          >
-            <Checkbox checked={activate[index]} onChange={(event) => updateActive(index, event.target.checked)} inputProps={{ 'aria-label': `${t(texts, 'button_enable', 'Enable')} ${t(texts, 'config_task', 'task')} ${index + 1}` }} />
-            <DragIndicatorIcon color="disabled" />
-            <Box sx={{ minWidth: 0, px: 1 }}>
-              <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
-                {taskName}
-              </Typography>
+        {order.map((taskName, index) => {
+          const hasSettings = Boolean(onOpenTaskSettings && canOpenTaskSettings?.(taskName));
+          return (
+            <Box
+              key={`${taskName}-${index}`}
+              draggable
+              onDragStart={() => setDragIndex(index)}
+              onDragOver={(event) => event.preventDefault()}
+              onDrop={(event) => {
+                event.preventDefault();
+                if (dragIndex !== null) moveTask(dragIndex, index);
+                setDragIndex(null);
+              }}
+              onDragEnd={() => setDragIndex(null)}
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: hasSettings ? '40px 32px minmax(180px, 1fr) 40px 40px' : '40px 32px minmax(180px, 1fr) 40px',
+                alignItems: 'center',
+                gap: 1,
+                p: 1,
+                border: '1px solid',
+                borderColor: dragIndex === index ? 'primary.main' : 'divider',
+                borderRadius: 1,
+                bgcolor: 'background.paper',
+                cursor: 'grab',
+                '&:hover': {
+                  bgcolor: 'action.hover',
+                },
+              }}
+            >
+              <Checkbox checked={activate[index]} onChange={(event) => updateActive(index, event.target.checked)} inputProps={{ 'aria-label': `${t(texts, 'button_enable', 'Enable')} ${t(texts, 'config_task', 'task')} ${index + 1}` }} />
+              <DragIndicatorIcon color="disabled" />
+              <Box sx={{ minWidth: 0, px: 1 }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+                  {taskName}
+                </Typography>
+              </Box>
+              {hasSettings && (
+                <IconButton aria-label={`${t(texts, 'button_setting', 'Settings')} ${taskName}`} onClick={() => onOpenTaskSettings?.(taskName)}>
+                  <SettingsOutlinedIcon />
+                </IconButton>
+              )}
+              <IconButton color="error" aria-label={`${t(texts, 'button_delete', 'Delete')} ${t(texts, 'config_task', 'task')} ${index + 1}`} onClick={() => removeTask(index)}>
+                <DeleteIcon />
+              </IconButton>
             </Box>
-            <IconButton color="error" aria-label={`${t(texts, 'button_delete', 'Delete')} ${t(texts, 'config_task', 'task')} ${index + 1}`} onClick={() => removeTask(index)}>
-              <DeleteIcon />
-            </IconButton>
-          </Box>
-        ))}
+          );
+        })}
       </Box>
+
     </Box>
   );
-}
+});
+
+export default TaskOrderList;
 
 function normalizeTaskOrder(value: JsonValue | undefined): string[] {
   return Array.isArray(value) ? value.map((item) => String(item)) : [];
