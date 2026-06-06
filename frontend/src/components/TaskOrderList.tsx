@@ -1,7 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import { Box, Button, Checkbox, FormControl, IconButton, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
 import { useMemo, useState } from 'react';
 import type { JsonValue } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
@@ -49,6 +49,7 @@ interface Props {
 
 export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange }: Props) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [taskPickerOpen, setTaskPickerOpen] = useState(false);
   const order = normalizeTaskOrder(taskOrder);
   const activate = normalizeTaskActivate(taskActivate, order.length);
   const options = useMemo(() => Array.from(new Set([...DEFAULT_TASK_NAMES, ...order])).filter(Boolean), [order]);
@@ -58,20 +59,15 @@ export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange
     onChange('TASK_ACTIVATE', nextActivate.slice(0, nextOrder.length));
   };
 
-  const updateTask = (index: number, taskName: string) => {
-    const nextOrder = [...order];
-    nextOrder[index] = taskName;
-    commit(nextOrder, activate);
-  };
-
   const updateActive = (index: number, checked: boolean) => {
     const nextActivate = [...activate];
     nextActivate[index] = checked;
     commit(order, nextActivate);
   };
 
-  const addTask = () => {
-    commit([...order, '邮件'], [...activate, true]);
+  const addTask = (taskName: string) => {
+    commit([...order, taskName], [...activate, true]);
+    setTaskPickerOpen(false);
   };
 
   const removeTask = (index: number) => {
@@ -100,10 +96,38 @@ export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange
             {t(texts, 'button_enable', 'Enable')} / {t(texts, 'config_task', 'Task')}
           </Typography>
         </Box>
-        <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={addTask}>
+        <Button startIcon={<AddIcon />} variant="outlined" size="small" onClick={() => setTaskPickerOpen(true)}>
           {t(texts, 'button_add', 'Add')} {t(texts, 'config_task', 'task')}
         </Button>
       </Box>
+
+      <Dialog open={taskPickerOpen} onClose={() => setTaskPickerOpen(false)} fullWidth maxWidth="sm">
+        <DialogTitle>{`${t(texts, 'button_add', 'Add')} ${t(texts, 'config_task', 'task')}`}</DialogTitle>
+        <DialogContent>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1, pt: 0.5 }}>
+            {options.map((option) => (
+              <Button
+                key={option}
+                variant="outlined"
+                onClick={() => addTask(option)}
+                sx={{
+                  minHeight: 48,
+                  px: 1,
+                  whiteSpace: 'normal',
+                  overflowWrap: 'anywhere',
+                  lineHeight: 1.25,
+                  textAlign: 'center',
+                }}
+              >
+                {option}
+              </Button>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setTaskPickerOpen(false)}>{t(texts, 'button_cancel', 'Cancel')}</Button>
+        </DialogActions>
+      </Dialog>
 
       <Box sx={{ display: 'grid', gap: 0.75 }}>
         {order.map((taskName, index) => (
@@ -136,16 +160,11 @@ export default function TaskOrderList({ taskOrder, taskActivate, texts, onChange
           >
             <Checkbox checked={activate[index]} onChange={(event) => updateActive(index, event.target.checked)} inputProps={{ 'aria-label': `${t(texts, 'button_enable', 'Enable')} ${t(texts, 'config_task', 'task')} ${index + 1}` }} />
             <DragIndicatorIcon color="disabled" />
-            <FormControl size="small" fullWidth>
-              <InputLabel>{`${t(texts, 'config_task', 'Task')} ${index + 1}`}</InputLabel>
-              <Select label={`${t(texts, 'config_task', 'Task')} ${index + 1}`} value={taskName} onChange={(event) => updateTask(index, event.target.value)}>
-                {options.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
+            <Box sx={{ minWidth: 0, px: 1 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
+                {taskName}
+              </Typography>
+            </Box>
             <IconButton color="error" aria-label={`${t(texts, 'button_delete', 'Delete')} ${t(texts, 'config_task', 'task')} ${index + 1}`} onClick={() => removeTask(index)}>
               <DeleteIcon />
             </IconButton>

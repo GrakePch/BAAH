@@ -66,6 +66,7 @@
     "button_select_none": "選択解除",
     "button_enable": "有効にする",
     "button_add": "追加",
+    "button_cancel": "キャンセル",
     "button_delete": "削除",
     "button_get_now_app": "現在のページを取得",
     "button_get_now_app_enter": "現在のアプリの入り口ページを取得",
