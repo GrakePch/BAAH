@@ -46,6 +46,8 @@ interface Props {
 
 const MAIN_SECTION_IDS = new Set(['task_order', 'quick_run']);
 const GLOBAL_SETTINGS_SECTION_ID = 'global_settings';
+const BOTTOM_COMMAND_BAR_HEIGHT = 64;
+const LOG_PANEL_HEIGHT = 224;
 const TASK_SETTING_SECTION_BY_TASK: Record<string, string> = {
   登录游戏: 'login',
   咖啡馆: 'cafe',
@@ -297,7 +299,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
 
   return (
     <Box sx={{ height: '100vh', minHeight: 0, bgcolor: 'background.default' }}>
-      <Box sx={{ height: '100%', minHeight: 0, overflow: 'auto', pb: logsOpen ? '304px' : '80px' }}>
+      <Box sx={{ height: '100%', minHeight: 0, overflow: 'auto', pb: `${BOTTOM_COMMAND_BAR_HEIGHT + (logsOpen ? LOG_PANEL_HEIGHT : 0)}px` }}>
         {activeView === 'profile' && (
           <ProfileView
             health={health}
@@ -364,12 +366,12 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
           left: 0,
           right: 0,
           bottom: 0,
-          height: 224,
+          height: LOG_PANEL_HEIGHT,
           overflow: 'hidden',
           borderTop: '1px solid',
           borderColor: 'divider',
           bgcolor: 'background.paper',
-          transform: logsOpen ? 'translateY(0)' : 'translateY(224px)',
+          transform: logsOpen ? 'translateY(0)' : `translateY(${LOG_PANEL_HEIGHT}px)`,
           pointerEvents: logsOpen ? 'auto' : 'none',
           zIndex: (theme) => theme.zIndex.drawer,
           transition: (theme) =>
@@ -381,7 +383,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
       >
         <Box
           sx={{
-            height: 224,
+            height: LOG_PANEL_HEIGHT,
           }}
         >
           <LogPanel logs={logs} showTitle={false} autoScroll={logsOpen} />
@@ -664,7 +666,7 @@ function BottomCommandBar({
   return (
     <Box
       sx={{
-        minHeight: 64,
+        height: BOTTOM_COMMAND_BAR_HEIGHT,
         position: 'fixed',
         left: 0,
         right: 0,
@@ -675,10 +677,10 @@ function BottomCommandBar({
         borderColor: 'divider',
         bgcolor: 'background.paper',
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: 'auto minmax(0, 1fr) auto auto' },
+        gridTemplateColumns: { xs: 'minmax(0, 1fr) auto auto', md: 'auto minmax(0, 1fr) auto auto' },
         gap: 1,
         alignItems: 'center',
-        transform: logsOpen ? 'translateY(-224px)' : 'translateY(0)',
+        transform: logsOpen ? `translateY(-${LOG_PANEL_HEIGHT}px)` : 'translateY(0)',
         zIndex: (theme) => theme.zIndex.drawer + 1,
         transition: (theme) =>
           theme.transitions.create('transform', {
