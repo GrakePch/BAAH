@@ -19,6 +19,12 @@ export interface ConfigSection {
   softwareFields: string[];
 }
 
+export interface TaskOption {
+  value: string;
+  label: string;
+  i18nKey: string;
+}
+
 export interface ConfigDetail {
   name: string;
   config: Record<string, JsonValue>;
@@ -27,6 +33,7 @@ export interface ConfigDetail {
   texts: Record<string, string>;
   schema: {
     sections: ConfigSection[];
+    taskOptions?: TaskOption[];
   };
 }
 

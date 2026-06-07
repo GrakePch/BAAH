@@ -52,45 +52,27 @@ interface Props {
 
 const PROFILE_FIELD_KEYS = ['SERVER_TYPE', 'ADB_DIRECT_USE_SERIAL_NUMBER', 'TARGET_IP_PATH', 'TARGET_PORT', 'ADB_SEIAL_NUMBER', 'TARGET_EMULATOR_PATH', 'NEXT_CONFIG'];
 const MAIN_SECTION_IDS = new Set(['task_order', 'quick_run']);
-const TASK_SETTING_LABEL_KEYS: Record<string, string[]> = {
-  login: ['task_login_game'],
-  cafe: ['task_cafe', 'task_cafe_deprecated'],
-  timetable: ['task_timetable'],
-  craft: ['task_craft'],
-  shop: ['task_shop'],
-  buy_ap: ['task_buy_ap'],
-  wanted: ['task_wanted'],
-  special: ['task_special'],
-  exchange: ['task_exchange'],
-  event: ['task_event'],
-  exam: ['task_exam'],
-  assault: ['task_assault'],
-  grand_assault: ['task_grand_assault'],
-  oneclick_raid: ['task_oneclick_raid'],
-  hard: ['task_hard'],
-  normal: ['task_normal'],
-  user_task: ['task_user_def_task'],
-  explore: ['setting_explore', 'push_normal', 'push_hard', 'push_main_story', 'task_short_story', 'task_side_story', 'task_solve_challenge', 'task_event_recap'],
-};
-const TASK_SETTING_ALIASES: Record<string, string[]> = {
-  login: ['登录游戏', '登陆游戏'],
-  cafe: ['咖啡馆', '咖啡馆只摸头'],
-  timetable: ['课程表', '日程'],
-  craft: ['制造'],
-  shop: ['商店'],
-  buy_ap: ['购买AP', '购买体力'],
-  wanted: ['悬赏通缉', '指名手配'],
-  special: ['特殊任务', '委托', '依赖'],
-  exchange: ['学园交流会'],
-  event: ['活动关卡'],
-  exam: ['战术测试', '战术考试', '火力演习'],
-  assault: ['总力战'],
-  grand_assault: ['大决战'],
-  oneclick_raid: ['一键扫荡'],
-  hard: ['困难关卡', '困难图扫荡'],
-  normal: ['普通关卡', '普通图扫荡'],
-  user_task: ['自定义任务'],
-  explore: ['普通推图', '困难推图', '推主线剧情', '主线剧情', '短篇剧情', '支线剧情', '挑战任务', '活动一览', '推图'],
+const TASK_SETTING_SECTION_BY_TASK: Record<string, string> = {
+  登录游戏: 'login',
+  咖啡馆: 'cafe',
+  咖啡馆只摸头: 'cafe',
+  课程表: 'timetable',
+  制造: 'craft',
+  商店: 'shop',
+  购买AP: 'buy_ap',
+  悬赏通缉: 'wanted',
+  特殊任务: 'special',
+  学园交流会: 'exchange',
+  活动关卡: 'event',
+  战术测试: 'exam',
+  总力战: 'assault',
+  大决战: 'grand_assault',
+  一键扫荡: 'oneclick_raid',
+  困难关卡: 'hard',
+  普通关卡: 'normal',
+  自定义任务: 'user_task',
+  普通推图: 'explore',
+  困难推图: 'explore',
 };
 
 export default function ConfigPanelPage({ defaultView, setMode, notify }: Props) {
@@ -829,24 +811,9 @@ function normalizeThemeMode(value: unknown): ThemeMode {
   return value === 'light' || value === 'dark' || value === 'system' ? value : 'system';
 }
 
-function findTaskSettingSection(taskName: string, sections: ConfigSection[], texts: I18nTexts): ConfigSection | undefined {
-  const normalizedTaskName = normalizeTaskName(taskName);
-  const exploreSection = sections.find((section) => section.id === 'explore');
-  if (exploreSection && matchesAnyTaskCandidate(normalizedTaskName, [...labelsForSection('explore', texts), ...(TASK_SETTING_ALIASES.explore ?? [])])) {
-    return exploreSection;
-  }
-
-  const titleMatch = sections.find((section) => matchesTaskCandidate(normalizedTaskName, section.title));
-  if (titleMatch) return titleMatch;
-
-  for (const section of sections) {
-    const candidates = [...labelsForSection(section.id, texts), ...(TASK_SETTING_ALIASES[section.id] ?? [])];
-    if (matchesAnyTaskCandidate(normalizedTaskName, candidates)) {
-      return section;
-    }
-  }
-
-  return undefined;
+function findTaskSettingSection(taskName: string, sections: ConfigSection[], _texts: I18nTexts): ConfigSection | undefined {
+  const sectionId = TASK_SETTING_SECTION_BY_TASK[taskName];
+  return sectionId ? sections.find((section) => section.id === sectionId) : undefined;
 }
 
 function buildSettingsSections(sections: ConfigSection[], texts: I18nTexts): ConfigSection[] {
@@ -865,21 +832,4 @@ function buildSettingsSections(sections: ConfigSection[], texts: I18nTexts): Con
   const loginIndex = baseSections.findIndex((section) => section.id === 'login');
   if (loginIndex < 0) return [...baseSections, dailySettingsSection];
   return [...baseSections.slice(0, loginIndex), dailySettingsSection, ...baseSections.slice(loginIndex)];
-}
-
-function normalizeTaskName(value: string): string {
-  return value.replace(/\s+/g, '').toLowerCase();
-}
-
-function labelsForSection(sectionId: string, texts: I18nTexts): string[] {
-  return (TASK_SETTING_LABEL_KEYS[sectionId] ?? []).map((key) => texts[key] ?? key);
-}
-
-function matchesAnyTaskCandidate(normalizedTaskName: string, candidates: string[]): boolean {
-  return candidates.some((candidate) => matchesTaskCandidate(normalizedTaskName, candidate));
-}
-
-function matchesTaskCandidate(normalizedTaskName: string, candidate: string): boolean {
-  const normalizedCandidate = normalizeTaskName(candidate);
-  return Boolean(normalizedCandidate && (normalizedCandidate === normalizedTaskName || normalizedCandidate.includes(normalizedTaskName) || normalizedTaskName.includes(normalizedCandidate)));
 }

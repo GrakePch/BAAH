@@ -3,46 +3,13 @@ import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
 import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
-import type { JsonValue } from '../api/types';
+import type { JsonValue, TaskOption } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
-
-const DEFAULT_TASK_NAMES = [
-  '登录游戏',
-  '清momotalk',
-  '咖啡馆',
-  '咖啡馆只摸头',
-  '课程表',
-  '社团',
-  '制造',
-  '商店',
-  '每日免费奖励',
-  '购买AP',
-  '悬赏通缉',
-  '特殊任务',
-  '学园交流会',
-  '战术测试',
-  '战术大赛',
-  '困难关卡',
-  '活动关卡',
-  '活动一览',
-  '总力战',
-  '大决战',
-  '每日任务',
-  '邮件',
-  '普通关卡',
-  '一键扫荡',
-  '普通推图',
-  '困难推图',
-  '主线剧情',
-  '短篇剧情',
-  '支线剧情',
-  '挑战任务',
-  '自定义任务',
-];
 
 interface Props {
   taskOrder: JsonValue | undefined;
   taskActivate: JsonValue | undefined;
+  taskOptions: TaskOption[];
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
   onOpenTaskSettings?: (taskName: string) => void;
@@ -53,12 +20,14 @@ export interface TaskOrderListHandle {
   openTaskPicker: () => void;
 }
 
-const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderList({ taskOrder, taskActivate, texts, onChange, onOpenTaskSettings, canOpenTaskSettings }, ref) {
+const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderList({ taskOrder, taskActivate, taskOptions, texts, onChange, onOpenTaskSettings, canOpenTaskSettings }, ref) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [taskPickerOpen, setTaskPickerOpen] = useState(false);
   const order = normalizeTaskOrder(taskOrder);
   const activate = normalizeTaskActivate(taskActivate, order.length);
-  const options = useMemo(() => Array.from(new Set([...DEFAULT_TASK_NAMES, ...order])).filter(Boolean), [order]);
+  const options = useMemo(() => mergeTaskOptions(taskOptions, order), [taskOptions, order]);
+  const labelByValue = useMemo(() => new Map(options.map((option) => [option.value, option.label])), [options]);
+  const taskLabel = (taskName: string) => labelByValue.get(taskName) ?? taskName;
 
   useImperativeHandle(ref, () => ({
     openTaskPicker: () => setTaskPickerOpen(true),
@@ -103,9 +72,9 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1, pt: 0.5 }}>
             {options.map((option) => (
               <Button
-                key={option}
+                key={option.value}
                 variant="outlined"
-                onClick={() => addTask(option)}
+                onClick={() => addTask(option.value)}
                 sx={{
                   minHeight: 48,
                   px: 1,
@@ -115,7 +84,7 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
                   textAlign: 'center',
                 }}
               >
-                {option}
+                {option.label}
               </Button>
             ))}
           </Box>
@@ -127,6 +96,7 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
 
       <Box sx={{ display: 'grid', gap: 0.75 }}>
         {order.map((taskName, index) => {
+          const label = taskLabel(taskName);
           const hasSettings = Boolean(onOpenTaskSettings && canOpenTaskSettings?.(taskName));
           return (
             <Box
@@ -160,11 +130,11 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
               <DragIndicatorIcon color="disabled" />
               <Box sx={{ minWidth: 0, px: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
-                  {taskName}
+                  {label}
                 </Typography>
               </Box>
               {hasSettings && (
-                <IconButton aria-label={`${t(texts, 'button_setting', 'Settings')} ${taskName}`} onClick={() => onOpenTaskSettings?.(taskName)}>
+                <IconButton aria-label={`${t(texts, 'button_setting', 'Settings')} ${label}`} onClick={() => onOpenTaskSettings?.(taskName)}>
                   <SettingsOutlinedIcon />
                 </IconButton>
               )}
@@ -175,7 +145,6 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
           );
         })}
       </Box>
-
     </Box>
   );
 });
@@ -189,4 +158,20 @@ function normalizeTaskOrder(value: JsonValue | undefined): string[] {
 function normalizeTaskActivate(value: JsonValue | undefined, length: number): boolean[] {
   const source = Array.isArray(value) ? value : [];
   return Array.from({ length }, (_, index) => (typeof source[index] === 'boolean' ? source[index] : true));
+}
+
+function mergeTaskOptions(taskOptions: TaskOption[], order: string[]): TaskOption[] {
+  const seen = new Set<string>();
+  const options: TaskOption[] = [];
+  for (const option of taskOptions) {
+    if (!option.value || seen.has(option.value)) continue;
+    seen.add(option.value);
+    options.push(option);
+  }
+  for (const taskName of order) {
+    if (!taskName || seen.has(taskName)) continue;
+    seen.add(taskName);
+    options.push({ value: taskName, label: taskName, i18nKey: '' });
+  }
+  return options;
 }

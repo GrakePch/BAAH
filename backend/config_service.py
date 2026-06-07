@@ -10,6 +10,7 @@ from fastapi import HTTPException, status
 from modules.configs.MyConfig import MyConfigger
 from modules.configs.defaultSettings import defaultSoftwareDict, defaultUserDict
 from modules.configs.settingMaps import server2activity, server2pic, server2respond
+from modules.AllTask.myAllTask import task_instances_map
 
 from .security import normalize_config_name, normalize_language, safe_config_path
 
@@ -573,7 +574,7 @@ def build_schema(config: MyConfigger) -> dict[str, Any]:
     ]
     if unmapped:
         sections.append({"id": "unmapped", "title": "Unmapped", "type": "basic", "fields": unmapped, "softwareFields": []})
-    return {"sections": sections}
+    return {"sections": sections, "taskOptions": _task_options(config)}
 
 
 def build_software_schema(config: MyConfigger) -> dict[str, Any]:
@@ -582,3 +583,14 @@ def build_software_schema(config: MyConfigger) -> dict[str, Any]:
         for key in sorted(defaultSoftwareDict)
     ]
     return {"fields": fields}
+
+
+def _task_options(config: MyConfigger) -> list[dict[str, str]]:
+    return [
+        {
+            "value": task_name,
+            "label": config.get_text(task_instance.i18n_key_name),
+            "i18nKey": task_instance.i18n_key_name,
+        }
+        for task_name, task_instance in task_instances_map.taskmap.items()
+    ]

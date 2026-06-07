@@ -61,7 +61,7 @@ export default function SectionEditor({ section, detail, texts, softwareFields =
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
       {section.fields.map((field) => {
         if (field.key === 'TASK_ORDER') {
-          return <TaskOrderList key={field.key} taskOrder={detail.config.TASK_ORDER} taskActivate={detail.config.TASK_ACTIVATE} texts={texts} onChange={onChange} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} />;
+          return <TaskOrderList key={field.key} taskOrder={detail.config.TASK_ORDER} taskActivate={detail.config.TASK_ACTIVATE} taskOptions={detail.schema.taskOptions ?? []} texts={texts} onChange={onChange} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} />;
         }
         if (field.key === 'TASK_ACTIVATE') {
           return null;
@@ -105,7 +105,7 @@ function TaskOrderSectionEditor({
   return (
     <Box sx={{ position: 'relative', gridColumn: '1 / -1', display: 'grid', gap: 2, alignItems: 'start', pb: 9 }}>
       {preCommandField && <ConfigField field={preCommandField} value={detail.config.PRE_COMMAND} onChange={onChange} />}
-      <TaskOrderList ref={taskOrderListRef} taskOrder={detail.config.TASK_ORDER} taskActivate={detail.config.TASK_ACTIVATE} texts={texts} onChange={onChange} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} />
+      <TaskOrderList ref={taskOrderListRef} taskOrder={detail.config.TASK_ORDER} taskActivate={detail.config.TASK_ACTIVATE} taskOptions={detail.schema.taskOptions ?? []} texts={texts} onChange={onChange} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} />
       {postCommandField && <ConfigField field={postCommandField} value={detail.config.POST_COMMAND} onChange={onChange} />}
       <Tooltip title={`${texts.button_add ?? 'Add'} ${texts.config_task ?? 'task'}`}>
         <Fab variant="extended" color="primary" aria-label={`${texts.button_add ?? 'Add'} ${texts.config_task ?? 'task'}`} onClick={() => taskOrderListRef.current?.openTaskPicker()} sx={{ position: 'fixed', right: 24, bottom: logsOpen ? 312 : 88, zIndex: (theme) => theme.zIndex.speedDial, px: 2.25, transition: (theme) => theme.transitions.create('bottom', { duration: theme.transitions.duration.shorter }) }}>
