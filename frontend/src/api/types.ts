@@ -23,6 +23,7 @@ export interface TaskOption {
   value: string;
   label: string;
   i18nKey: string;
+  emoji?: string;
 }
 
 export interface ConfigDetail {

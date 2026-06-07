@@ -1,7 +1,8 @@
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
-import type { ConfigDetail, ConfigSection, FieldSchema, JsonValue } from '../api/types';
+import { useMemo } from 'react';
+import type { ConfigDetail, ConfigSection, FieldSchema, JsonValue, TaskOption } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
 import ConfigField from './ConfigField';
 
@@ -10,6 +11,16 @@ interface PanelProps {
   section: ConfigSection;
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
+  onRunTask: (taskName: string) => void;
+  onOpenTaskSettings?: (taskName: string) => void;
+  canOpenTaskSettings?: (taskName: string) => boolean;
+  hideTitle?: boolean;
+}
+
+interface QuickRunPanelProps {
+  section: ConfigSection;
+  texts: I18nTexts;
+  taskOptions: TaskOption[];
   onRunTask: (taskName: string) => void;
   onOpenTaskSettings?: (taskName: string) => void;
   canOpenTaskSettings?: (taskName: string) => boolean;
@@ -39,7 +50,10 @@ const COLORS = [
   { key: 'purple', labelKey: 'team_purple' },
 ] as const;
 
-export function QuickRunPanel({ section, texts, onRunTask, onOpenTaskSettings, canOpenTaskSettings, hideTitle = false }: Pick<PanelProps, 'section' | 'texts' | 'onRunTask' | 'onOpenTaskSettings' | 'canOpenTaskSettings' | 'hideTitle'>) {
+export function QuickRunPanel({ section, texts, taskOptions, onRunTask, onOpenTaskSettings, canOpenTaskSettings, hideTitle = false }: QuickRunPanelProps) {
+  const optionByValue = useMemo(() => new Map(taskOptions.map((option) => [option.value, option])), [taskOptions]);
+  const optionByI18nKey = useMemo(() => new Map(taskOptions.map((option) => [option.i18nKey, option])), [taskOptions]);
+
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
       {!hideTitle && <SectionTitle title={section.title} />}
@@ -49,6 +63,8 @@ export function QuickRunPanel({ section, texts, onRunTask, onOpenTaskSettings, c
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 1.25 }}>
         {QUICK_TASKS.map((task) => {
           const hasSettings = Boolean(onOpenTaskSettings && canOpenTaskSettings?.(task.taskName));
+          const emoji = optionByValue.get(task.taskName)?.emoji ?? optionByI18nKey.get(task.labelKey)?.emoji ?? '';
+          const label = t(texts, task.labelKey, task.taskName);
           return (
             <Box
               key={task.taskName}
@@ -91,7 +107,16 @@ export function QuickRunPanel({ section, texts, onRunTask, onOpenTaskSettings, c
                 },
               }}
             >
-              <Typography sx={{ gridArea: 'title', minWidth: 0, alignSelf: 'start', justifySelf: 'start', textAlign: 'left', fontWeight: 700, overflowWrap: 'anywhere', lineHeight: 1.25 }}>{t(texts, task.labelKey, task.taskName)}</Typography>
+              <Typography sx={{ gridArea: 'title', minWidth: 0, alignSelf: 'start', justifySelf: 'start', textAlign: 'left', fontWeight: 700, overflowWrap: 'anywhere', lineHeight: 1.25, display: 'flex', alignItems: 'center', gap: 0.75 }}>
+                {emoji && (
+                  <Box component="span" aria-hidden sx={{ flex: '0 0 auto', fontSize: 20, lineHeight: 1 }}>
+                    {emoji}
+                  </Box>
+                )}
+                <Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  {label}
+                </Box>
+              </Typography>
               <Box sx={{ gridArea: 'action', display: 'flex', justifySelf: 'end', alignSelf: 'end', alignItems: 'center', gap: 1 }}>
                 {hasSettings && (
                   <Button

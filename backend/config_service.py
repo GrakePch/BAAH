@@ -585,12 +585,50 @@ def build_software_schema(config: MyConfigger) -> dict[str, Any]:
     return {"fields": fields}
 
 
+TASK_OPTION_EMOJIS = {
+    "task_login_game": "🎮",
+    "task_clear_momotalk": "💬",
+    "task_cafe": "☕",
+    "task_cafe_deprecated": "☕",
+    "task_timetable": "📅",
+    "task_club": "🤝",
+    "task_craft": "🛠️",
+    "task_shop": "🛒",
+    "task_daily_free_award": "🎁",
+    "task_buy_ap": "⚡",
+    "task_wanted": "💿",
+    "task_special": "📋",
+    "task_exchange": "🔩",
+    "task_contest": "🥊",
+    "task_exam": "💯",
+    "task_assault": "🏅",
+    "task_grand_assault": "🏅",
+    "task_event": "⚔️",
+    "task_daily": "💎",
+    "task_mail": "📬",
+    "task_oneclick_raid": "⌛",
+    "task_normal": "⌛",
+    "task_hard": "⌛",
+    "push_normal": "🦽",
+    "push_hard": "🦽",
+    "push_main_story": "🏙️",
+    "task_short_story": "🌆",
+    "task_side_story": "🌇",
+    "task_event_recap": "🎆",
+    "task_solve_challenge": "⛰️",
+}
+
+
 def _task_options(config: MyConfigger) -> list[dict[str, str]]:
-    return [
-        {
+    options = []
+    for task_name, task_instance in task_instances_map.taskmap.items():
+        option = {
             "value": task_name,
             "label": config.get_text(task_instance.i18n_key_name),
             "i18nKey": task_instance.i18n_key_name,
         }
-        for task_name, task_instance in task_instances_map.taskmap.items()
-    ]
+        emoji = TASK_OPTION_EMOJIS.get(task_instance.i18n_key_name)
+        if emoji:
+            option["emoji"] = emoji
+        options.append(option)
+    return options

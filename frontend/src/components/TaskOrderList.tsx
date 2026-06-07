@@ -1,7 +1,8 @@
+import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
+import { Box, Button, Checkbox, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
 import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
 import type { JsonValue, TaskOption } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
@@ -26,8 +27,7 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
   const order = normalizeTaskOrder(taskOrder);
   const activate = normalizeTaskActivate(taskActivate, order.length);
   const options = useMemo(() => mergeTaskOptions(taskOptions, order), [taskOptions, order]);
-  const labelByValue = useMemo(() => new Map(options.map((option) => [option.value, option.label])), [options]);
-  const taskLabel = (taskName: string) => labelByValue.get(taskName) ?? taskName;
+  const optionByValue = useMemo(() => new Map(options.map((option) => [option.value, option])), [options]);
 
   useImperativeHandle(ref, () => ({
     openTaskPicker: () => setTaskPickerOpen(true),
@@ -66,9 +66,16 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
 
   return (
     <Box sx={{ gridColumn: '1 / -1', display: 'grid', gap: 1.25 }}>
-      <Dialog open={taskPickerOpen} onClose={() => setTaskPickerOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle>{`${t(texts, 'button_add', 'Add')} ${t(texts, 'config_task', 'task')}`}</DialogTitle>
-        <DialogContent>
+      <Dialog open={taskPickerOpen} onClose={() => setTaskPickerOpen(false)} fullWidth maxWidth="sm" PaperProps={{ sx: { bgcolor: 'background.default' } }}>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2, borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default' }}>
+          <Typography component="span" variant="h6" sx={{ fontWeight: 740 }}>
+            {`${t(texts, 'button_add', 'Add')} ${t(texts, 'config_task', 'task')}`}
+          </Typography>
+          <IconButton edge="end" onClick={() => setTaskPickerOpen(false)} aria-label={t(texts, 'button_hide', 'Close')}>
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent sx={{ bgcolor: 'background.default' }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1, pt: 0.5 }}>
             {options.map((option) => (
               <Button
@@ -81,22 +88,30 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
                   whiteSpace: 'normal',
                   overflowWrap: 'anywhere',
                   lineHeight: 1.25,
-                  textAlign: 'center',
+                  textAlign: 'left',
+                  justifyContent: 'flex-start',
                 }}
               >
-                {option.label}
+                <Box component="span" sx={{ width: '100%', display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-start', gap: 0.75 }}>
+                  {option.emoji && (
+                    <Box component="span" aria-hidden sx={{ flex: '0 0 auto', fontSize: 18, lineHeight: 1 }}>
+                      {option.emoji}
+                    </Box>
+                  )}
+                  <Box component="span" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                    {option.label}
+                  </Box>
+                </Box>
               </Button>
             ))}
           </Box>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setTaskPickerOpen(false)}>{t(texts, 'button_cancel', 'Cancel')}</Button>
-        </DialogActions>
       </Dialog>
 
       <Box sx={{ display: 'grid', gap: 0.75 }}>
         {order.map((taskName, index) => {
-          const label = taskLabel(taskName);
+          const option = optionByValue.get(taskName);
+          const label = option?.label ?? taskName;
           const hasSettings = Boolean(onOpenTaskSettings && canOpenTaskSettings?.(taskName));
           return (
             <Box
@@ -112,7 +127,7 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
               onDragEnd={() => setDragIndex(null)}
               sx={{
                 display: 'grid',
-                gridTemplateColumns: hasSettings ? '40px 32px minmax(180px, 1fr) 40px 40px' : '40px 32px minmax(180px, 1fr) 40px',
+                gridTemplateColumns: hasSettings ? '40px 32px 32px minmax(180px, 1fr) 40px 40px' : '40px 32px 32px minmax(180px, 1fr) 40px',
                 alignItems: 'center',
                 gap: 1,
                 p: 1,
@@ -128,6 +143,9 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
             >
               <Checkbox checked={activate[index]} onChange={(event) => updateActive(index, event.target.checked)} inputProps={{ 'aria-label': `${t(texts, 'button_enable', 'Enable')} ${t(texts, 'config_task', 'task')} ${index + 1}` }} />
               <DragIndicatorIcon color="disabled" />
+              <Box aria-hidden sx={{ width: 32, textAlign: 'center', fontSize: 20, lineHeight: 1 }}>
+                {option?.emoji ?? ''}
+              </Box>
               <Box sx={{ minWidth: 0, px: 1 }}>
                 <Typography variant="body2" sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}>
                   {label}
