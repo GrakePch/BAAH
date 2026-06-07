@@ -2,8 +2,8 @@ import AddIcon from '@mui/icons-material/Add';
 import BoltIcon from '@mui/icons-material/Bolt';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import PersonIcon from '@mui/icons-material/Person';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
@@ -19,6 +19,8 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  Tab,
+  Tabs,
   TextField,
   Tooltip,
   Typography,
@@ -101,6 +103,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const quickSection = sections.find((section) => section.id === 'quick_run');
   const settingsSections = useMemo(() => buildSettingsSections(sections, uiTexts), [sections, uiTexts]);
   const selectedSetting = settingsSections.find((section) => section.id === selectedSettingId) ?? settingsSections[0];
+  const selectedConfigDisplayName = stripConfigExtension(selectedName);
 
   const loadShell = async () => {
     const [healthPayload, configPayload, softwarePayload] = await Promise.all([api.health(), api.listConfigs(), api.getSoftwareConfig()]);
@@ -315,6 +318,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
       <BottomCommandBar
         activeView={activeView}
         canUseProfile={Boolean(selectedName && detail)}
+        selectedConfigName={selectedConfigDisplayName}
         logsOpen={logsOpen}
         running={Boolean(task?.running)}
         texts={uiTexts}
@@ -579,7 +583,6 @@ function MainSectionView({
         <Typography variant="h4" sx={{ fontSize: 26, fontWeight: 760 }}>
           {title}
         </Typography>
-        <Typography color="text.secondary">{detail.name}</Typography>
       </Box>
       <SectionEditor section={section} detail={detail} texts={texts} softwareFields={softwareFields} onChange={onChange} onSoftwareChange={onSoftwareChange} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} logsOpen={logsOpen} hidePanelTitle={hidePanelTitle} />
     </Box>
@@ -589,6 +592,7 @@ function MainSectionView({
 function BottomCommandBar({
   activeView,
   canUseProfile,
+  selectedConfigName,
   logsOpen,
   running,
   texts,
@@ -600,6 +604,7 @@ function BottomCommandBar({
 }: {
   activeView: MainView;
   canUseProfile: boolean;
+  selectedConfigName: string;
   logsOpen: boolean;
   running: boolean;
   texts: I18nTexts;
@@ -618,12 +623,12 @@ function BottomCommandBar({
         right: 0,
         bottom: 0,
         px: 1.5,
-        py: 1,
+        py: 0,
         borderTop: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.paper',
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: 'auto minmax(0, 1fr) auto' },
+        gridTemplateColumns: { xs: '1fr', md: 'auto minmax(0, 1fr) auto auto' },
         gap: 1,
         alignItems: 'center',
         transform: logsOpen ? 'translateY(-224px)' : 'translateY(0)',
@@ -635,29 +640,44 @@ function BottomCommandBar({
           }),
       }}
     >
-      <Box sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'center', md: 'flex-start' } }}>
-        {running ? (
-          <Button variant="contained" color="error" startIcon={<StopIcon />} disabled={!canUseProfile} onClick={onStop}>
-            {t(texts, 'text_stop', 'Stop')}
-          </Button>
-        ) : (
-          <Button variant="contained" startIcon={<PlayArrowIcon />} disabled={!canUseProfile} onClick={onRun}>
-            {t(texts, 'button_save_and_run_gui', 'Run')}
-          </Button>
-        )}
+      <Box sx={{ minWidth: 0, height: '100%', alignSelf: 'stretch', display: 'flex', justifyContent: { xs: 'center', md: 'flex-start' } }}>
+        <Tabs
+          value={activeView}
+          onChange={(_, value: MainView) => onViewChange(value)}
+          variant="scrollable"
+          scrollButtons="auto"
+          sx={{
+            minHeight: '100%',
+            height: '100%',
+            maxWidth: '100%',
+            '& .MuiTabs-scroller': {
+              display: 'flex',
+            },
+            '& .MuiTabs-flexContainer': {
+              height: '100%',
+            },
+            '& .MuiTabs-indicator': {
+              top: 0,
+              bottom: 'auto',
+              height: 3,
+              borderRadius: 999,
+            },
+            '& .MuiTab-root': {
+              minHeight: '100%',
+              height: '100%',
+              px: 1.5,
+              textTransform: 'none',
+              fontWeight: 700,
+            },
+          }}
+        >
+          <Tab value="profile" icon={<InsertDriveFileOutlinedIcon />} iconPosition="start" label={selectedConfigName ? `配置：${selectedConfigName}` : '配置管理'} />
+          <Tab value="daily" icon={<CalendarMonthIcon />} iconPosition="start" label="每日任务" />
+          <Tab value="quick" icon={<BoltIcon />} iconPosition="start" label="快捷任务" />
+        </Tabs>
       </Box>
 
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Button variant={activeView === 'profile' ? 'contained' : 'text'} startIcon={<PersonIcon />} onClick={() => onViewChange('profile')}>
-          配置管理
-        </Button>
-        <Button variant={activeView === 'daily' ? 'contained' : 'text'} startIcon={<CalendarMonthIcon />} onClick={() => onViewChange('daily')}>
-          每日任务
-        </Button>
-        <Button variant={activeView === 'quick' ? 'contained' : 'text'} startIcon={<BoltIcon />} onClick={() => onViewChange('quick')}>
-          快捷任务
-        </Button>
-      </Box>
+      <Box sx={{ display: { xs: 'none', md: 'block' } }} />
 
       <Box sx={{ display: 'flex', gap: 0.5, justifyContent: { xs: 'center', md: 'flex-end' } }}>
         <Tooltip title={t(texts, 'text_log', 'Log')}>
@@ -674,6 +694,18 @@ function BottomCommandBar({
             </IconButton>
           </span>
         </Tooltip>
+      </Box>
+
+      <Box sx={{ display: 'flex', gap: 1, justifyContent: { xs: 'center', md: 'flex-end' } }}>
+        {running ? (
+          <Button variant="contained" color="error" startIcon={<StopIcon />} disabled={!canUseProfile} onClick={onStop}>
+            {t(texts, 'text_stop', 'Stop')}
+          </Button>
+        ) : (
+          <Button variant="contained" startIcon={<PlayArrowIcon />} disabled={!canUseProfile} onClick={onRun}>
+            {t(texts, 'button_save_and_run_gui', 'Run')}
+          </Button>
+        )}
       </Box>
     </Box>
   );
@@ -710,6 +742,10 @@ function fallbackField(key: string, value: JsonValue | undefined): FieldSchema {
 
 function normalizeThemeMode(value: unknown): ThemeMode {
   return value === 'light' || value === 'dark' || value === 'system' ? value : 'system';
+}
+
+function stripConfigExtension(name: string) {
+  return name.replace(/\.json$/i, '');
 }
 
 function findTaskSettingSection(taskName: string, sections: ConfigSection[], _texts: I18nTexts): ConfigSection | undefined {
