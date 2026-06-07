@@ -1,9 +1,10 @@
+import AddIcon from '@mui/icons-material/Add';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { Box, Button, Checkbox, Dialog, DialogContent, DialogTitle, IconButton, Typography } from '@mui/material';
-import { forwardRef, useImperativeHandle, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { JsonValue, TaskOption } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
 
@@ -17,21 +18,13 @@ interface Props {
   canOpenTaskSettings?: (taskName: string) => boolean;
 }
 
-export interface TaskOrderListHandle {
-  openTaskPicker: () => void;
-}
-
-const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderList({ taskOrder, taskActivate, taskOptions, texts, onChange, onOpenTaskSettings, canOpenTaskSettings }, ref) {
+export default function TaskOrderList({ taskOrder, taskActivate, taskOptions, texts, onChange, onOpenTaskSettings, canOpenTaskSettings }: Props) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [taskPickerOpen, setTaskPickerOpen] = useState(false);
   const order = normalizeTaskOrder(taskOrder);
   const activate = normalizeTaskActivate(taskActivate, order.length);
   const options = useMemo(() => mergeTaskOptions(taskOptions, order), [taskOptions, order]);
   const optionByValue = useMemo(() => new Map(options.map((option) => [option.value, option])), [options]);
-
-  useImperativeHandle(ref, () => ({
-    openTaskPicker: () => setTaskPickerOpen(true),
-  }));
 
   const commit = (nextOrder: string[], nextActivate: boolean[]) => {
     onChange('TASK_ORDER', nextOrder);
@@ -163,11 +156,24 @@ const TaskOrderList = forwardRef<TaskOrderListHandle, Props>(function TaskOrderL
           );
         })}
       </Box>
+
+      <Button
+        fullWidth
+        variant="outlined"
+        startIcon={<AddIcon />}
+        onClick={() => setTaskPickerOpen(true)}
+        sx={{
+          minHeight: 48,
+          justifyContent: 'flex-start',
+          px: 1.5,
+          textAlign: 'left',
+        }}
+      >
+        {`${t(texts, 'button_add', 'Add')} ${t(texts, 'config_task', 'task')}`}
+      </Button>
     </Box>
   );
-});
-
-export default TaskOrderList;
+}
 
 function normalizeTaskOrder(value: JsonValue | undefined): string[] {
   return Array.isArray(value) ? value.map((item) => String(item)) : [];

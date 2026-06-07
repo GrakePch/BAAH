@@ -313,7 +313,6 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
             onRunTask={(taskName) => run(taskName).catch((error: Error) => notify(error.message))}
             onOpenTaskSettings={openTaskSettings}
             canOpenTaskSettings={canOpenTaskSettings}
-            logsOpen={logsOpen}
           />
         )}
         {activeView === 'quick' && (
@@ -566,7 +565,6 @@ function MainSectionView({
   onRunTask,
   onOpenTaskSettings,
   canOpenTaskSettings,
-  logsOpen,
   hidePanelTitle = false,
 }: {
   detail: ConfigDetail | null;
@@ -580,7 +578,6 @@ function MainSectionView({
   onRunTask: (taskName: string) => void;
   onOpenTaskSettings?: (taskName: string) => void;
   canOpenTaskSettings?: (taskName: string) => boolean;
-  logsOpen?: boolean;
   hidePanelTitle?: boolean;
 }) {
   if (loading) {
@@ -603,7 +600,7 @@ function MainSectionView({
           {title}
         </Typography>
       </Box>
-      <SectionEditor section={section} detail={detail} texts={texts} softwareFields={softwareFields} onChange={onChange} onSoftwareChange={onSoftwareChange} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} logsOpen={logsOpen} hidePanelTitle={hidePanelTitle} />
+      <SectionEditor section={section} detail={detail} texts={texts} softwareFields={softwareFields} onChange={onChange} onSoftwareChange={onSoftwareChange} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} hidePanelTitle={hidePanelTitle} />
     </Box>
   );
 }
