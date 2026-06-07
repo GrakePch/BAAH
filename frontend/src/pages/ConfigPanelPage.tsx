@@ -104,6 +104,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const settingsSections = useMemo(() => buildSettingsSections(sections, uiTexts), [sections, uiTexts]);
   const selectedSetting = settingsSections.find((section) => section.id === selectedSettingId) ?? settingsSections[0];
   const selectedConfigDisplayName = stripConfigExtension(selectedName);
+  const taskActive = isTaskActive(task);
 
   const loadShell = async () => {
     const [healthPayload, configPayload, softwarePayload] = await Promise.all([api.health(), api.listConfigs(), api.getSoftwareConfig()]);
@@ -162,9 +163,15 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
     events.addEventListener('log', (event) => {
       const payload = JSON.parse((event as MessageEvent).data) as { line: string };
       setLogs((current) => [...current.slice(-999), payload.line]);
+      if (isTaskTerminalLog(payload.line)) {
+        api
+          .taskStatus(selectedName)
+          .then((statusPayload) => setTask(statusPayload.tasks[0] ?? null))
+          .catch((error: Error) => notify(error.message));
+      }
     });
     return () => events.close();
-  }, [selectedName]);
+  }, [selectedName, notify]);
 
   useEffect(() => {
     if (!autoSaveRevision || !selectedName || autoSaveTargetName !== selectedName) return;
@@ -320,7 +327,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
         canUseProfile={Boolean(selectedName && detail)}
         selectedConfigName={selectedConfigDisplayName}
         logsOpen={logsOpen}
-        running={Boolean(task?.running)}
+        running={taskActive}
         texts={uiTexts}
         onViewChange={setActiveView}
         onRun={() => run().catch((error: Error) => notify(error.message))}
@@ -746,6 +753,16 @@ function normalizeThemeMode(value: unknown): ThemeMode {
 
 function stripConfigExtension(name: string) {
   return name.replace(/\.json$/i, '');
+}
+
+function isTaskActive(task: TaskStatusItem | null) {
+  if (!task) return false;
+  const signal = Number(task.runingSignal ?? 0);
+  return task.running || signal !== 0 || task.state === 'running' || task.state === 'starting';
+}
+
+function isTaskTerminalLog(line: string) {
+  return line.startsWith('Finished:') || line.startsWith('Stop:');
 }
 
 function findTaskSettingSection(taskName: string, sections: ConfigSection[], _texts: I18nTexts): ConfigSection | undefined {

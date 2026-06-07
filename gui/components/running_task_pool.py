@@ -86,6 +86,10 @@ class RunningBAAHProcess:
                 process = self.__name2process[configname]
                 if process.is_alive():
                     process.terminate()
+                    process.join(timeout=2)
+                    if process.is_alive():
+                        process.kill()
+                        process.join(timeout=1)
             except Exception as e:
                 print(f"Error when terminate process of {configname}: {e}")
 
