@@ -1,7 +1,7 @@
 import { Alert, CssBaseline, Snackbar, useMediaQuery } from '@mui/material';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import { useEffect, useMemo, useState } from 'react';
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useParams } from 'react-router';
 import { api } from './api/client';
 import AppShell from './components/AppShell';
 import ConfigPanelPage from './pages/ConfigPanelPage';
@@ -82,7 +82,10 @@ export default function App() {
       <AppShell>
         <Routes>
           <Route path="/" element={<ConfigPanelPage defaultView="profile" setMode={setMode} notify={setNotice} />} />
-          <Route path="/panel/:name" element={<ConfigPanelPage defaultView="daily" setMode={setMode} notify={setNotice} />} />
+          <Route path="/profile/:name" element={<ConfigPanelPage defaultView="profile" setMode={setMode} notify={setNotice} />} />
+          <Route path="/daily/:name" element={<ConfigPanelPage defaultView="daily" setMode={setMode} notify={setNotice} />} />
+          <Route path="/quick/:name" element={<ConfigPanelPage defaultView="quick" setMode={setMode} notify={setNotice} />} />
+          <Route path="/panel/:name" element={<LegacyPanelRedirect />} />
         </Routes>
       </AppShell>
       <Snackbar open={Boolean(notice)} autoHideDuration={3200} onClose={() => setNotice('')}>
@@ -92,4 +95,10 @@ export default function App() {
       </Snackbar>
     </ThemeProvider>
   );
+}
+
+function LegacyPanelRedirect() {
+  const params = useParams();
+  const name = params.name ?? '';
+  return <Navigate to={`/daily/${encodeURIComponent(name)}`} replace />;
 }

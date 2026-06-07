@@ -159,7 +159,7 @@ export default function HomePage({ setMode, notify }: Props) {
             >
               <Typography sx={{ fontWeight: 650 }}>{config}</Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Button component={RouterLink} to={`/panel/${encodeURIComponent(config)}`} variant="contained" size="small">
+                <Button component={RouterLink} to={`/profile/${encodeURIComponent(config)}`} variant="contained" size="small">
                   {t(texts, 'button_show', 'Open')}
                 </Button>
                 <Button size="small" startIcon={<ContentCopyIcon />} onClick={() => setCopySource(config)}>

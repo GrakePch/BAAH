@@ -28,7 +28,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 import { api, taskLogStreamUrl } from '../api/client';
 import type { ConfigDetail, ConfigSection, FieldSchema, HealthPayload, JsonValue, TaskStatusItem } from '../api/types';
 import LogPanel from '../components/LogPanel';
@@ -71,6 +71,7 @@ const TASK_SETTING_SECTION_BY_TASK: Record<string, string> = {
 
 export default function ConfigPanelPage({ defaultView, setMode, notify }: Props) {
   const params = useParams();
+  const navigate = useNavigate();
   const paramName = params.name ? decodeURIComponent(params.name) : '';
   const theme = useTheme();
   const fullScreenSettings = useMediaQuery(theme.breakpoints.down('md'));
@@ -199,6 +200,17 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
     setAutoSaveRevision(autoSaveRevisionRef.current);
   };
 
+  const selectConfig = (name: string) => {
+    setSelectedName(name);
+    setActiveView('profile');
+    navigate(configViewPath('profile', name));
+  };
+
+  const changeView = (view: MainView) => {
+    setActiveView(view);
+    if (selectedName) navigate(configViewPath(view, selectedName));
+  };
+
   const updateField = (key: string, value: JsonValue) => {
     setDetail((current) => (current ? { ...current, config: { ...current.config, [key]: value } } : current));
     markDirty();
@@ -239,7 +251,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const createConfig = async () => {
     const result = await api.createConfig(newName);
     setNewName('');
-    setSelectedName(result.name);
+    selectConfig(result.name);
     await loadShell();
     notify(t(uiTexts, 'notice_success', `${result.name} created`));
   };
@@ -248,7 +260,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
     const result = await api.copyConfig(copySource, copyTarget);
     setCopySource('');
     setCopyTarget('');
-    setSelectedName(result.name);
+    selectConfig(result.name);
     await loadShell();
     notify(t(uiTexts, 'notice_success', `${result.copiedFrom} copied to ${result.name}`));
   };
@@ -282,7 +294,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
             versionMessage={versionMessage}
             newName={newName}
             onNewNameChange={setNewName}
-            onSelectProfile={setSelectedName}
+            onSelectProfile={selectConfig}
             onCreateConfig={() => createConfig().catch((error: Error) => notify(error.message))}
             onCopyProfile={setCopySource}
             onCheckVersion={() => checkVersion().catch((error: Error) => notify(error.message))}
@@ -329,7 +341,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
         logsOpen={logsOpen}
         running={taskActive}
         texts={uiTexts}
-        onViewChange={setActiveView}
+        onViewChange={changeView}
         onRun={() => run().catch((error: Error) => notify(error.message))}
         onStop={() => stop().catch((error: Error) => notify(error.message))}
         onToggleLogs={() => setLogsOpen((current) => !current)}
@@ -753,6 +765,10 @@ function normalizeThemeMode(value: unknown): ThemeMode {
 
 function stripConfigExtension(name: string) {
   return name.replace(/\.json$/i, '');
+}
+
+function configViewPath(view: MainView, name: string) {
+  return `/${view}/${encodeURIComponent(name)}`;
 }
 
 function isTaskActive(task: TaskStatusItem | null) {
