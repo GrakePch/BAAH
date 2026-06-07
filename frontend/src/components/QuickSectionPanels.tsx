@@ -1,5 +1,6 @@
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import { Box, Button, FormControlLabel, Switch, TextField, Typography } from '@mui/material';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import type { ConfigDetail, ConfigSection, FieldSchema, JsonValue } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
 import ConfigField from './ConfigField';
@@ -10,6 +11,8 @@ interface PanelProps {
   texts: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
   onRunTask: (taskName: string) => void;
+  onOpenTaskSettings?: (taskName: string) => void;
+  canOpenTaskSettings?: (taskName: string) => boolean;
   hideTitle?: boolean;
 }
 
@@ -27,6 +30,7 @@ const QUICK_TASK_ROWS: Array<Array<{ taskName: string; labelKey: string }>> = [
   ],
   [{ taskName: '活动一览', labelKey: 'task_event_recap' }],
 ];
+const QUICK_TASKS = QUICK_TASK_ROWS.flat();
 
 const COLORS = [
   { key: 'red', labelKey: 'team_red' },
@@ -35,23 +39,89 @@ const COLORS = [
   { key: 'purple', labelKey: 'team_purple' },
 ] as const;
 
-export function QuickRunPanel({ section, texts, onRunTask, hideTitle = false }: Pick<PanelProps, 'section' | 'texts' | 'onRunTask' | 'hideTitle'>) {
+export function QuickRunPanel({ section, texts, onRunTask, onOpenTaskSettings, canOpenTaskSettings, hideTitle = false }: Pick<PanelProps, 'section' | 'texts' | 'onRunTask' | 'onOpenTaskSettings' | 'canOpenTaskSettings' | 'hideTitle'>) {
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
       {!hideTitle && <SectionTitle title={section.title} />}
       <Typography variant="body2" color="text.secondary">
         {t(texts, 'config_desc_quick_call_task', '')}
       </Typography>
-      <Box sx={{ display: 'grid', gap: 1 }}>
-        {QUICK_TASK_ROWS.map((row, index) => (
-          <Box key={index} sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            {row.map((task) => (
-              <Button key={task.taskName} variant="outlined" startIcon={<PlayArrowIcon />} onClick={() => onRunTask(task.taskName)}>
-                {t(texts, task.labelKey, task.taskName)}
-              </Button>
-            ))}
-          </Box>
-        ))}
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 1.25 }}>
+        {QUICK_TASKS.map((task) => {
+          const hasSettings = Boolean(onOpenTaskSettings && canOpenTaskSettings?.(task.taskName));
+          return (
+            <Box
+              key={task.taskName}
+              role="button"
+              tabIndex={0}
+              onClick={() => onRunTask(task.taskName)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onRunTask(task.taskName);
+                }
+              }}
+              sx={{
+                minHeight: 176,
+                p: 1.5,
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 1,
+                bgcolor: 'background.paper',
+                display: 'grid',
+                width: '100%',
+                gridTemplateRows: 'minmax(0, 1fr) auto',
+                gridTemplateAreas: '"title" "action"',
+                alignItems: 'stretch',
+                justifyItems: 'stretch',
+                justifyContent: 'stretch',
+                gap: 1,
+                textAlign: 'left',
+                cursor: 'pointer',
+                transition: (theme) => theme.transitions.create(['background-color', 'border-color', 'box-shadow'], { duration: theme.transitions.duration.shorter }),
+                '&:hover': {
+                  bgcolor: 'action.hover',
+                  borderColor: 'primary.main',
+                  boxShadow: 1,
+                },
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: 2,
+                },
+              }}
+            >
+              <Typography sx={{ gridArea: 'title', minWidth: 0, alignSelf: 'start', justifySelf: 'start', textAlign: 'left', fontWeight: 700, overflowWrap: 'anywhere', lineHeight: 1.25 }}>{t(texts, task.labelKey, task.taskName)}</Typography>
+              <Box sx={{ gridArea: 'action', display: 'flex', justifySelf: 'end', alignSelf: 'end', alignItems: 'center', gap: 1 }}>
+                {hasSettings && (
+                  <Button
+                    size="small"
+                    variant="outlined"
+                    startIcon={<SettingsOutlinedIcon />}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onOpenTaskSettings?.(task.taskName);
+                    }}
+                    sx={{ minHeight: 40 }}
+                  >
+                    {t(texts, 'button_setting', '选项')}
+                  </Button>
+                )}
+                <IconButton
+                  color="primary"
+                  aria-label={t(texts, 'button_save_and_run_gui', 'Run')}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onRunTask(task.taskName);
+                  }}
+                  sx={{ width: 40, height: 40, borderRadius: 1, bgcolor: 'primary.main', color: 'primary.contrastText', '&:hover': { bgcolor: 'primary.dark' } }}
+                >
+                  <PlayArrowIcon fontSize="small" />
+                </IconButton>
+              </Box>
+            </Box>
+          );
+        })}
       </Box>
     </Box>
   );

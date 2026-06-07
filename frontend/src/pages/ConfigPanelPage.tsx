@@ -305,6 +305,9 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
             onChange={updateField}
             onSoftwareChange={updateSoftwareField}
             onRunTask={(taskName) => run(taskName).catch((error: Error) => notify(error.message))}
+            onOpenTaskSettings={openTaskSettings}
+            canOpenTaskSettings={canOpenTaskSettings}
+            hidePanelTitle
           />
         )}
       </Box>
@@ -541,6 +544,7 @@ function MainSectionView({
   onOpenTaskSettings,
   canOpenTaskSettings,
   logsOpen,
+  hidePanelTitle = false,
 }: {
   detail: ConfigDetail | null;
   section: ConfigSection | undefined;
@@ -554,6 +558,7 @@ function MainSectionView({
   onOpenTaskSettings?: (taskName: string) => void;
   canOpenTaskSettings?: (taskName: string) => boolean;
   logsOpen?: boolean;
+  hidePanelTitle?: boolean;
 }) {
   if (loading) {
     return (
@@ -576,7 +581,7 @@ function MainSectionView({
         </Typography>
         <Typography color="text.secondary">{detail.name}</Typography>
       </Box>
-      <SectionEditor section={section} detail={detail} texts={texts} softwareFields={softwareFields} onChange={onChange} onSoftwareChange={onSoftwareChange} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} logsOpen={logsOpen} />
+      <SectionEditor section={section} detail={detail} texts={texts} softwareFields={softwareFields} onChange={onChange} onSoftwareChange={onSoftwareChange} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} logsOpen={logsOpen} hidePanelTitle={hidePanelTitle} />
     </Box>
   );
 }

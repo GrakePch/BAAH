@@ -30,7 +30,7 @@ export function sectionDescription(section: ConfigSection | undefined, texts: I1
 
 export default function SectionEditor({ section, detail, texts, softwareFields = [], onChange, onSoftwareChange, onRunTask, onOpenTaskSettings, canOpenTaskSettings, logsOpen = false, hidePanelTitle = false }: Props) {
   if (section.id === 'quick_run') {
-    return <QuickRunPanel section={section} texts={texts} onRunTask={onRunTask} hideTitle={hidePanelTitle} />;
+    return <QuickRunPanel section={section} texts={texts} onRunTask={onRunTask} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} hideTitle={hidePanelTitle} />;
   }
   if (section.id === 'explore') {
     return <ExplorePanel section={section} detail={detail} texts={texts} onChange={onChange} onRunTask={onRunTask} hideTitle={hidePanelTitle} />;
