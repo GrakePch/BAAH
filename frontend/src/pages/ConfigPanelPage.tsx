@@ -2,8 +2,6 @@ import AddIcon from '@mui/icons-material/Add';
 import BoltIcon from '@mui/icons-material/Bolt';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import DarkModeIcon from '@mui/icons-material/DarkMode';
-import LanguageIcon from '@mui/icons-material/Language';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import PersonIcon from '@mui/icons-material/Person';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
@@ -15,17 +13,12 @@ import CloseIcon from '@mui/icons-material/Close';
 import {
   Box,
   Button,
-  ButtonGroup,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
   TextField,
   Tooltip,
   Typography,
@@ -36,7 +29,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { api, taskLogStreamUrl } from '../api/client';
 import type { ConfigDetail, ConfigSection, FieldSchema, HealthPayload, JsonValue, TaskStatusItem } from '../api/types';
-import ConfigField from '../components/ConfigField';
 import LogPanel from '../components/LogPanel';
 import SectionEditor, { sectionDescription } from '../components/SectionEditor';
 import { t, type I18nTexts } from '../i18n';
@@ -50,8 +42,8 @@ interface Props {
   notify: (message: string) => void;
 }
 
-const PROFILE_FIELD_KEYS = ['SERVER_TYPE', 'ADB_DIRECT_USE_SERIAL_NUMBER', 'TARGET_IP_PATH', 'TARGET_PORT', 'ADB_SEIAL_NUMBER', 'TARGET_EMULATOR_PATH', 'NEXT_CONFIG'];
 const MAIN_SECTION_IDS = new Set(['task_order', 'quick_run']);
+const GLOBAL_SETTINGS_SECTION_ID = 'global_settings';
 const TASK_SETTING_SECTION_BY_TASK: Record<string, string> = {
   登录游戏: 'login',
   咖啡馆: 'cafe',
@@ -149,7 +141,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
         setDetail(configDetail);
         setSoftwareConfig(configDetail.softwareConfig);
         setTask(statusPayload.tasks[0] ?? null);
-        setSelectedSettingId((current) => (configDetail.schema.sections.some((section) => section.id === current) ? current : configDetail.schema.sections.find((section) => !MAIN_SECTION_IDS.has(section.id))?.id ?? ''));
+        setSelectedSettingId((current) => (current === GLOBAL_SETTINGS_SECTION_ID || configDetail.schema.sections.some((section) => section.id === current) ? current : GLOBAL_SETTINGS_SECTION_ID));
       })
       .catch((error: Error) => notify(error.message))
       .finally(() => {
@@ -207,17 +199,6 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
     setDetail((current) => (current ? { ...current, softwareConfig: { ...current.softwareConfig, [key]: value } } : current));
     if (key === 'DARK_MODE') setMode(normalizeThemeMode(value));
     markDirty();
-  };
-
-  const saveSoftwarePatch = async (patch: Record<string, JsonValue>) => {
-    const nextConfig = { ...softwareConfig, ...patch };
-    setSoftwareConfig(nextConfig);
-    setDetail((current) => (current ? { ...current, softwareConfig: { ...current.softwareConfig, ...patch } } : current));
-    const saved = await api.saveSoftwareConfig(nextConfig);
-    setSoftwareConfig(saved.softwareConfig);
-    setSoftwareFields(saved.schema.fields);
-    setTexts(saved.texts);
-    if (detail) setDetail((current) => (current ? { ...current, softwareConfig: saved.softwareConfig, texts: saved.texts } : current));
   };
 
   const save = async (silent = false) => {
@@ -286,10 +267,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
           <ProfileView
             health={health}
             configs={configs}
-            detail={detail}
-            loadingDetail={loadingDetail}
             selectedName={selectedName}
-            softwareConfig={softwareConfig}
             texts={uiTexts}
             versionMessage={versionMessage}
             newName={newName}
@@ -298,9 +276,6 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
             onCreateConfig={() => createConfig().catch((error: Error) => notify(error.message))}
             onCopyProfile={setCopySource}
             onCheckVersion={() => checkVersion().catch((error: Error) => notify(error.message))}
-            onFieldChange={updateField}
-            onSoftwarePatch={(patch) => saveSoftwarePatch(patch).catch((error: Error) => notify(error.message))}
-            setMode={setMode}
           />
         )}
         {activeView === 'daily' && (
@@ -456,10 +431,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
 function ProfileView({
   health,
   configs,
-  detail,
-  loadingDetail,
   selectedName,
-  softwareConfig,
   texts,
   versionMessage,
   newName,
@@ -468,16 +440,10 @@ function ProfileView({
   onCreateConfig,
   onCopyProfile,
   onCheckVersion,
-  onFieldChange,
-  onSoftwarePatch,
-  setMode,
 }: {
   health: HealthPayload | null;
   configs: string[];
-  detail: ConfigDetail | null;
-  loadingDetail: boolean;
   selectedName: string;
-  softwareConfig: Record<string, JsonValue>;
   texts: I18nTexts;
   versionMessage: string;
   newName: string;
@@ -486,9 +452,6 @@ function ProfileView({
   onCreateConfig: () => void;
   onCopyProfile: (name: string) => void;
   onCheckVersion: () => void;
-  onFieldChange: (key: string, value: JsonValue) => void;
-  onSoftwarePatch: (patch: Record<string, JsonValue>) => void;
-  setMode: (mode: ThemeMode) => void;
 }) {
   return (
     <Box sx={{ minHeight: '100%', display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '360px minmax(0, 1fr)' }, bgcolor: 'background.default' }}>
@@ -499,54 +462,19 @@ function ProfileView({
           </Typography>
           <Typography color="text.secondary">{health?.edition}</Typography>
         </Box>
-        <ButtonGroup variant="outlined" size="small">
-          <Button href="https://github.com/sanmusen214/BAAH" target="_blank" rel="noreferrer" startIcon={<OpenInNewIcon />}>
+        <Box sx={{ display: 'grid', gap: 1 }}>
+          <Button fullWidth variant="outlined" href="https://github.com/sanmusen214/BAAH" target="_blank" rel="noreferrer" startIcon={<OpenInNewIcon />} sx={{ justifyContent: 'flex-start' }}>
             GitHub
           </Button>
-          <Button href="https://baah.sanmusen.top/" target="_blank" rel="noreferrer" startIcon={<OpenInNewIcon />}>
+          <Button fullWidth variant="outlined" href="https://baah.sanmusen.top/" target="_blank" rel="noreferrer" startIcon={<OpenInNewIcon />} sx={{ justifyContent: 'flex-start' }}>
             QA
           </Button>
-          <Button onClick={onCheckVersion} startIcon={<RefreshIcon />}>
+          <Button fullWidth variant="outlined" onClick={onCheckVersion} startIcon={<RefreshIcon />} sx={{ justifyContent: 'flex-start' }}>
             {t(texts, 'button_check_version', 'Version')}
           </Button>
-        </ButtonGroup>
+        </Box>
         {versionMessage && <Typography color="text.secondary">{versionMessage}</Typography>}
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: '1fr' }, gap: 1.5 }}>
-          <FormControl size="small">
-            <InputLabel>{t(texts, 'text_language', 'Language')}</InputLabel>
-            <Select
-              label={t(texts, 'text_language', 'Language')}
-              value={String(softwareConfig.LANGUAGE ?? 'zh_CN')}
-              startAdornment={<LanguageIcon fontSize="small" sx={{ mr: 1 }} />}
-              onChange={(event) => onSoftwarePatch({ LANGUAGE: event.target.value })}
-            >
-              <MenuItem value="zh_CN">中文</MenuItem>
-              <MenuItem value="en_US">English</MenuItem>
-              <MenuItem value="jp_JP">日本語</MenuItem>
-            </Select>
-          </FormControl>
-          <FormControl size="small">
-            <InputLabel>{t(texts, 'text_theme', 'Theme')}</InputLabel>
-            <Select
-              label={t(texts, 'text_theme', 'Theme')}
-              value={String(softwareConfig.DARK_MODE ?? 'system')}
-              startAdornment={<DarkModeIcon fontSize="small" sx={{ mr: 1 }} />}
-              onChange={(event) => {
-                const mode = normalizeThemeMode(event.target.value);
-                setMode(mode);
-                onSoftwarePatch({ DARK_MODE: mode });
-              }}
-            >
-              <MenuItem value="light">{t(texts, 'text_light', 'Light')}</MenuItem>
-              <MenuItem value="dark">{t(texts, 'text_dark', 'Dark')}</MenuItem>
-              <MenuItem value="system">{t(texts, 'text_system', 'System')}</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-      </Box>
-
-      <Box sx={{ p: 2.5, display: 'grid', gridTemplateColumns: { xs: '1fr', xl: 'minmax(320px, 420px) minmax(0, 1fr)' }, gap: 2, alignItems: 'start' }}>
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           <Typography variant="h5" sx={{ fontWeight: 740 }}>
             {t(texts, 'config_file', 'Config files')}
@@ -567,7 +495,7 @@ function ProfileView({
                     border: '1px solid',
                     borderColor: selected ? 'primary.main' : 'divider',
                     borderRadius: 1,
-                    bgcolor: selected ? 'action.selected' : 'background.paper',
+                    bgcolor: selected ? 'action.selected' : 'background.default',
                     cursor: 'pointer',
                   }}
                 >
@@ -593,41 +521,9 @@ function ProfileView({
             </Button>
           </Box>
         </Box>
-
-        <Box sx={{ minWidth: 0, display: 'grid', gap: 1.5 }}>
-          <Typography variant="h5" sx={{ fontWeight: 740 }}>
-            {selectedName || t(texts, 'config_file', 'Profile')}
-          </Typography>
-          {loadingDetail && (
-            <Box sx={{ py: 6, display: 'grid', placeItems: 'center' }}>
-              <CircularProgress />
-            </Box>
-          )}
-          {!loadingDetail && !detail && <EmptyState title="Select a profile" />}
-          {!loadingDetail && detail && <ProfileTargetFields detail={detail} texts={texts} onChange={onFieldChange} />}
-        </Box>
       </Box>
-    </Box>
-  );
-}
 
-function ProfileTargetFields({ detail, texts, onChange }: { detail: ConfigDetail; texts: I18nTexts; onChange: (key: string, value: JsonValue) => void }) {
-  const fields = detail.schema.sections.flatMap((section) => section.fields);
-  const directAdb = Boolean(detail.config.ADB_DIRECT_USE_SERIAL_NUMBER);
-  const visibleKeys = PROFILE_FIELD_KEYS.filter((key) => {
-    if (directAdb) return key !== 'TARGET_IP_PATH' && key !== 'TARGET_PORT';
-    return key !== 'ADB_SEIAL_NUMBER';
-  });
-
-  return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }}>
-      {visibleKeys.map((key) => {
-        const field = fields.find((candidate) => candidate.key === key) ?? fallbackField(key, detail.config[key]);
-        return <ConfigField key={key} field={field} value={detail.config[key]} onChange={onChange} />;
-      })}
-      <Typography variant="body2" color="text.secondary" sx={{ gridColumn: '1 / -1' }}>
-        {t(texts, 'config_file', 'Profile')} scoped: server, ADB, emulator path and next config are saved in this selected profile.
-      </Typography>
+      <Box sx={{ p: 2.5 }} />
     </Box>
   );
 }
@@ -748,7 +644,7 @@ function BottomCommandBar({
 
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1, flexWrap: 'wrap' }}>
         <Button variant={activeView === 'profile' ? 'contained' : 'text'} startIcon={<PersonIcon />} onClick={() => onViewChange('profile')}>
-          Profile 管理
+          配置管理
         </Button>
         <Button variant={activeView === 'daily' ? 'contained' : 'text'} startIcon={<CalendarMonthIcon />} onClick={() => onViewChange('daily')}>
           每日任务
@@ -817,10 +713,17 @@ function findTaskSettingSection(taskName: string, sections: ConfigSection[], _te
 }
 
 function buildSettingsSections(sections: ConfigSection[], texts: I18nTexts): ConfigSection[] {
+  const globalSettingsSection: ConfigSection = {
+    id: GLOBAL_SETTINGS_SECTION_ID,
+    title: '全局设置',
+    type: 'basic',
+    fields: [],
+    softwareFields: ['LANGUAGE', 'DARK_MODE'],
+  };
   const baseSections = sections.filter((section) => !MAIN_SECTION_IDS.has(section.id));
   const taskOrderSection = sections.find((section) => section.id === 'task_order');
   const dailySettingsFields = taskOrderSection?.fields.filter((field) => field.key === 'RETRY_WHEN_ERROR' || field.key === 'RETRY_WHEN_ERROR_FROM_LAST_TASK') ?? [];
-  if (!dailySettingsFields.length) return baseSections;
+  if (!dailySettingsFields.length) return [globalSettingsSection, ...baseSections];
 
   const dailySettingsSection: ConfigSection = {
     id: 'daily_settings',
@@ -830,6 +733,6 @@ function buildSettingsSections(sections: ConfigSection[], texts: I18nTexts): Con
     softwareFields: [],
   };
   const loginIndex = baseSections.findIndex((section) => section.id === 'login');
-  if (loginIndex < 0) return [...baseSections, dailySettingsSection];
-  return [...baseSections.slice(0, loginIndex), dailySettingsSection, ...baseSections.slice(loginIndex)];
+  if (loginIndex < 0) return [globalSettingsSection, ...baseSections, dailySettingsSection];
+  return [globalSettingsSection, ...baseSections.slice(0, loginIndex), dailySettingsSection, ...baseSections.slice(loginIndex)];
 }
