@@ -1,5 +1,6 @@
 {
     "config_file":"設定ファイル",
+    "config_file_name":"設定ファイル名",
 
     "task_login_game": "ゲームにログインする",
     "task_clear_momotalk": "モモトークをクリアする",
@@ -67,6 +68,7 @@
     "button_enable": "有効にする",
     "button_add": "追加",
     "button_cancel": "キャンセル",
+    "button_confirm": "確認",
     "button_delete": "削除",
     "button_get_now_app": "現在のページを取得",
     "button_get_now_app_enter": "現在のアプリの入り口ページを取得",

@@ -86,6 +86,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const [softwareConfig, setSoftwareConfig] = useState<Record<string, JsonValue>>({});
   const [softwareFields, setSoftwareFields] = useState<FieldSchema[]>([]);
   const [newName, setNewName] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
   const [copySource, setCopySource] = useState('');
   const [copyTarget, setCopyTarget] = useState('');
   const [versionMessage, setVersionMessage] = useState('');
@@ -251,6 +252,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const createConfig = async () => {
     const result = await api.createConfig(newName);
     setNewName('');
+    setCreateOpen(false);
     selectConfig(result.name);
     await loadShell();
     notify(t(uiTexts, 'notice_success', `${result.name} created`));
@@ -263,6 +265,16 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
     selectConfig(result.name);
     await loadShell();
     notify(t(uiTexts, 'notice_success', `${result.copiedFrom} copied to ${result.name}`));
+  };
+
+  const closeCreateDialog = () => {
+    setCreateOpen(false);
+    setNewName('');
+  };
+
+  const closeCopyDialog = () => {
+    setCopySource('');
+    setCopyTarget('');
   };
 
   const checkVersion = async () => {
@@ -292,10 +304,8 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
             selectedName={selectedName}
             texts={uiTexts}
             versionMessage={versionMessage}
-            newName={newName}
-            onNewNameChange={setNewName}
             onSelectProfile={selectConfig}
-            onCreateConfig={() => createConfig().catch((error: Error) => notify(error.message))}
+            onOpenCreateConfig={() => setCreateOpen(true)}
             onCopyProfile={setCopySource}
             onCheckVersion={() => checkVersion().catch((error: Error) => notify(error.message))}
           />
@@ -435,17 +445,41 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
         </DialogContent>
       </Dialog>
 
-      <Dialog open={Boolean(copySource)} onClose={() => setCopySource('')} fullWidth maxWidth="xs">
-        <DialogTitle>
+      <Dialog open={createOpen} onClose={closeCreateDialog} fullWidth maxWidth="xs" PaperProps={{ sx: { bgcolor: 'background.default' } }}>
+        <DialogTitle sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default' }}>
+          {t(uiTexts, 'button_add', 'Add')} {t(uiTexts, 'config_file', 'Config file')}
+        </DialogTitle>
+        <DialogContent sx={{ bgcolor: 'background.default' }}>
+          <TextField
+            fullWidth
+            sx={{ mt: 1 }}
+            label={t(uiTexts, 'config_file_name', 'Config file name')}
+            value={newName}
+            onChange={(event) => setNewName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') createConfig().catch((error: Error) => notify(error.message));
+            }}
+          />
+        </DialogContent>
+        <DialogActions sx={{ bgcolor: 'background.default' }}>
+          <Button onClick={closeCreateDialog}>{t(uiTexts, 'button_cancel', 'Cancel')}</Button>
+          <Button variant="contained" onClick={() => createConfig().catch((error: Error) => notify(error.message))}>
+            {t(uiTexts, 'button_confirm', 'Confirm')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog open={Boolean(copySource)} onClose={closeCopyDialog} fullWidth maxWidth="xs" PaperProps={{ sx: { bgcolor: 'background.default' } }}>
+        <DialogTitle sx={{ borderBottom: '1px solid', borderColor: 'divider', bgcolor: 'background.default' }}>
           {t(uiTexts, 'button_copy', 'Copy')} {copySource}
         </DialogTitle>
-        <DialogContent>
-          <TextField fullWidth sx={{ mt: 1 }} label={t(uiTexts, 'config_file', 'New config name')} value={copyTarget} onChange={(event) => setCopyTarget(event.target.value)} />
+        <DialogContent sx={{ bgcolor: 'background.default' }}>
+          <TextField fullWidth sx={{ mt: 1 }} label={t(uiTexts, 'config_file_name', 'Config file name')} value={copyTarget} onChange={(event) => setCopyTarget(event.target.value)} />
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCopySource('')}>{t(uiTexts, 'button_hide', 'Cancel')}</Button>
+        <DialogActions sx={{ bgcolor: 'background.default' }}>
+          <Button onClick={closeCopyDialog}>{t(uiTexts, 'button_cancel', 'Cancel')}</Button>
           <Button variant="contained" onClick={() => copyConfig().catch((error: Error) => notify(error.message))}>
-            {t(uiTexts, 'button_save', 'Save')}
+            {t(uiTexts, 'button_confirm', 'Confirm')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -459,10 +493,8 @@ function ProfileView({
   selectedName,
   texts,
   versionMessage,
-  newName,
-  onNewNameChange,
   onSelectProfile,
-  onCreateConfig,
+  onOpenCreateConfig,
   onCopyProfile,
   onCheckVersion,
 }: {
@@ -471,10 +503,8 @@ function ProfileView({
   selectedName: string;
   texts: I18nTexts;
   versionMessage: string;
-  newName: string;
-  onNewNameChange: (value: string) => void;
   onSelectProfile: (name: string) => void;
-  onCreateConfig: () => void;
+  onOpenCreateConfig: () => void;
   onCopyProfile: (name: string) => void;
   onCheckVersion: () => void;
 }) {
@@ -501,12 +531,13 @@ function ProfileView({
         {versionMessage && <Typography color="text.secondary">{versionMessage}</Typography>}
 
         <Box sx={{ display: 'grid', gap: 1.5 }}>
-          <Typography variant="h5" sx={{ fontWeight: 740 }}>
+          <Typography variant="h6" sx={{ fontWeight: 740 }}>
             {t(texts, 'config_file', 'Config files')}
           </Typography>
           <Box sx={{ display: 'grid', gap: 0.75 }}>
             {configs.map((config) => {
               const selected = config === selectedName;
+              const displayName = stripConfigExtension(config);
               return (
                 <Box
                   key={config}
@@ -524,27 +555,26 @@ function ProfileView({
                     cursor: 'pointer',
                   }}
                 >
-                  <Typography sx={{ minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere', color: selected ? 'primary.main' : 'text.primary' }}>{config}</Typography>
-                  <Button
-                    size="small"
-                    startIcon={<ContentCopyIcon />}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onCopyProfile(config);
-                    }}
-                  >
-                    {t(texts, 'button_copy', 'Copy')}
-                  </Button>
+                  <Typography sx={{ minWidth: 0, fontWeight: 700, overflowWrap: 'anywhere', color: selected ? 'primary.main' : 'text.primary' }}>{displayName}</Typography>
+                  <Tooltip title={t(texts, 'button_copy', 'Copy')}>
+                    <IconButton
+                      size="small"
+                      aria-label={`${t(texts, 'button_copy', 'Copy')} ${displayName}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        onCopyProfile(config);
+                      }}
+                    >
+                      <ContentCopyIcon fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
                 </Box>
               );
             })}
           </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
-            <TextField fullWidth size="small" label={t(texts, 'config_file', 'New config name')} value={newName} onChange={(event) => onNewNameChange(event.target.value)} />
-            <Button variant="contained" startIcon={<AddIcon />} onClick={onCreateConfig}>
-              {t(texts, 'button_add', 'Add')}
-            </Button>
-          </Box>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={onOpenCreateConfig} sx={{ justifySelf: 'start' }}>
+            {t(texts, 'button_add', 'Add')}
+          </Button>
         </Box>
       </Box>
 

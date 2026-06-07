@@ -1,5 +1,6 @@
 {
     "config_file":"Config File",
+    "config_file_name":"Config File Name",
 
     "task_login_game": "Login Game",
     "task_clear_momotalk": "Clear Momotalk",
@@ -67,6 +68,7 @@
     "button_enable": "Enable",
     "button_add": "Add",
     "button_cancel": "Cancel",
+    "button_confirm": "Confirm",
     "button_delete": "Delete",
     "button_get_now_app":"Get Current App Activity",
     "button_get_now_app_enter":"Get Current App Enter Activity",

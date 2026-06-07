@@ -1,5 +1,6 @@
 {
     "config_file":"配置文件",
+    "config_file_name":"配置文件名",
 
     "task_login_game":"登录游戏",
     "task_clear_momotalk":"清momotalk",
@@ -67,6 +68,7 @@
     "button_enable":"启用",
     "button_add":"添加",
     "button_cancel":"取消",
+    "button_confirm":"确认",
     "button_delete":"删除",
     "button_get_now_app":"获取当前页面",
     "button_get_now_app_enter":"获取当前应用的入口页面",
