@@ -388,7 +388,7 @@ defaultUserDict = {
 # 软件的config里的默认值
 
 defaultSoftwareDict = {
-    "LANGUAGE":{"d":"zh_CN", "s":["zh_CN", "en_US"]},
+    "LANGUAGE":{"d":"zh_CN", "s":["zh_CN", "en_US", "jp_JP"]},
     "DARK_MODE":{"d":"system", "s":["light", "dark", "system"]},
     # "MAIL_USER":{"d":""},  # 弃用
     # "MAIL_PASS":{"d":""},  # 弃用

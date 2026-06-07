@@ -43,6 +43,7 @@
     "setting_vpn":"加速器设置",
     "setting_explore":"推图设置",
     "setting_daily":"每日任务",
+    "setting_global":"全局设置",
     "setting_crash_report_manager":"崩溃报告管理器",
 
     "BAAH_desc":"BAAH可以帮助你完成碧蓝档案/蔚蓝档案的日服，国际服，国服官服，国服B服的每日任务。配置文件存放于BAAH_CONFIGS文件夹内。",
@@ -80,6 +81,8 @@
     "button_download":"下载",
     "button_kill_adb_server":"重启ADB服务",
     "button_link_to_desktop":"创建桌面快捷方式",
+    "button_setting":"设置",
+    "button_choose_file":"选择文件",
 
     "config_cafe_attention":"请将咖啡馆视角拉到最高，把互动家具的开关关闭",
     "config_camera_full":"进入咖啡馆时视角为最高",
@@ -193,6 +196,8 @@
     "config_output_err_log":"发生错误时是否保存日志",
     "config_shop_normal_buyall":"普通商店购买所有",
     "config_shop_contest_buyall":"竞技场商店购买所有",
+    "screenshot_method_png":"PNG 文件",
+    "screenshot_method_pipe":"管道",
     "desc_one_click_raid":"一键扫荡功能，需要先自己勾选设置扫荡关卡 并 手动扫荡一次保存勾选结果",
     "config_reversed": "反向",
     "desc_cli_since_manual":"由于推图任务设置了手动出击队伍，GUI执行走格子将会报错，请使用终端执行",
@@ -224,12 +229,19 @@
     "text_light": "浅色",
     "text_dark": "深色",
     "text_system": "跟随系统",
+    "text_path": "路径",
+    "config_select_profile": "请选择配置文件",
+    "config_select_profile_first": "请先选择配置文件",
+    "config_section_not_found": "未找到设置分区",
 
     "config_server_jp":"日服",
     "config_server_cn":"国服官服",
     "config_server_cn_b":"国服B服",
     "config_server_global":"国际服(繁中)",
     "config_server_global_en" : "国际服(英文)",
+    "config_server_pc_steam": "PC 日服（Steam）",
+    "config_server_pc_steam_en": "PC 国际服（Steam）",
+    "config_server_pc_exe_jp": "PC 日服",
 
 
     "config_event_status": "是否只在活动开启状态下执行",

@@ -129,7 +129,7 @@ export function QuickRunPanel({ section, texts, taskOptions, onRunTask, onOpenTa
                     }}
                     sx={{ minHeight: 40 }}
                   >
-                    {t(texts, 'button_setting', '选项')}
+                    {t(texts, 'button_setting', 'Settings')}
                   </Button>
                 )}
                 <IconButton
@@ -162,8 +162,8 @@ export function ExplorePanel({ detail, section, texts, onChange, onRunTask, hide
       <Typography variant="body2" color="text.secondary">
         {t(texts, 'desc_team_strength', '')}
       </Typography>
-      <ConfigField field={fieldOrFallback(section, 'EXPLORE_AUTO_TEAM', t(texts, 'config_auto_team', 'Auto team'), 'boolean')} value={detail.config.EXPLORE_AUTO_TEAM} onChange={onChange} />
-      {!autoTeam && <ConfigField field={fieldOrFallback(section, 'EXPLORE_RAINBOW_TEAMS', t(texts, 'config_rainbow_teams_desc', 'Rainbow teams'), 'boolean')} value={detail.config.EXPLORE_RAINBOW_TEAMS} onChange={onChange} />}
+      <ConfigField field={fieldOrFallback(section, 'EXPLORE_AUTO_TEAM', t(texts, 'config_auto_team', 'Auto team'), 'boolean')} value={detail.config.EXPLORE_AUTO_TEAM} texts={texts} onChange={onChange} />
+      {!autoTeam && <ConfigField field={fieldOrFallback(section, 'EXPLORE_RAINBOW_TEAMS', t(texts, 'config_rainbow_teams_desc', 'Rainbow teams'), 'boolean')} value={detail.config.EXPLORE_RAINBOW_TEAMS} texts={texts} onChange={onChange} />}
       {!autoTeam && !rainbowTeams && (
         <Typography variant="body2" color="error">
           {t(texts, 'desc_cli_since_manual', '')}
@@ -203,7 +203,7 @@ export function ExplorePanel({ detail, section, texts, onChange, onRunTask, hide
   );
 }
 
-function ExploreRunBlock({ title, notice, taskName, fields, detail, onChange, onRunTask }: { title: string; notice: string; taskName: string; fields: FieldSchema[]; detail: ConfigDetail; texts: I18nTexts; onChange: (key: string, value: JsonValue) => void; onRunTask: (taskName: string) => void }) {
+function ExploreRunBlock({ title, notice, taskName, fields, detail, texts, onChange, onRunTask }: { title: string; notice: string; taskName: string; fields: FieldSchema[]; detail: ConfigDetail; texts: I18nTexts; onChange: (key: string, value: JsonValue) => void; onRunTask: (taskName: string) => void }) {
   return (
     <Box sx={{ display: 'grid', gap: 1.25, borderTop: '1px solid', borderColor: 'divider', pt: 2 }}>
       <Typography variant="h6" sx={{ fontWeight: 700 }}>
@@ -216,7 +216,7 @@ function ExploreRunBlock({ title, notice, taskName, fields, detail, onChange, on
       )}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}>
         {fields.map((field) => (
-          <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} />
+          <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} />
         ))}
       </Box>
       <Button variant="outlined" startIcon={<PlayArrowIcon />} onClick={() => onRunTask(taskName)} sx={{ justifySelf: 'start' }}>

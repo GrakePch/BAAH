@@ -43,6 +43,7 @@
     "setting_vpn" : "VPN Configuration",
     "setting_explore":"Explore Configuration",
     "setting_daily": "Daily Task",
+    "setting_global": "Global Settings",
     "setting_crash_report_manager": "Crash Report Manager",
 
     "BAAH_desc": "BAAH can help you complete the dailies of Blue Archive in the JP server, Global server, CN official server, Bilibili server. All config files are in the BAAH_CONFIGS folder.",
@@ -80,6 +81,8 @@
     "button_download":"Download",
     "button_kill_adb_server":"Restart ADB Server",
     "button_link_to_desktop":"Create Desktop Shortcut",
+    "button_setting":"Settings",
+    "button_choose_file":"Choose File",
 
     "config_cafe_attention": "Please zoom out the cafe camera, and turn off the interactive furniture",
     "config_camera_full": "Enter Cafe with Maximum Camera View",
@@ -193,6 +196,8 @@
     "config_output_err_log":"Whether save log when error occurs",
     "config_shop_normal_buyall":"Buy all in normal shop",
     "config_shop_contest_buyall":"Buy all in contest shop",
+    "screenshot_method_png":"PNG file",
+    "screenshot_method_pipe":"Pipe",
     "desc_one_click_raid":"One click raid, need to select the raid stage first and manually raid once to save the selection",
     "config_reversed": "Whether reversed",
     "desc_cli_since_manual":"Since the explore task is set to manual start up teams, run in GUI will report an error， please use terminal to run",
@@ -224,12 +229,19 @@
     "text_light": "Light",
     "text_dark": "Dark",
     "text_system": "System",
+    "text_path": "Path",
+    "config_select_profile": "Select a profile",
+    "config_select_profile_first": "Select a profile first",
+    "config_section_not_found": "Section not found",
 
     "config_server_jp": "Japanese Server",
     "config_server_cn": "Chinese Official Server",
     "config_server_cn_b": "Chinese Bilibili Server",
     "config_server_global": "Global Server(Chinese)",
     "config_server_global_en" : "Global Server (English)",
+    "config_server_pc_steam": "PC JP Server (Steam)",
+    "config_server_pc_steam_en": "PC Global Server (Steam)",
+    "config_server_pc_exe_jp": "PC JP Server",
 
 
     "config_event_status": "Execute only when the event is active",

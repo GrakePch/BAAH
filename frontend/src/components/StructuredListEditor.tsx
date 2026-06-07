@@ -65,6 +65,7 @@ export default function StructuredListEditor({ field, value, texts, config, onCh
                 <ListEntryEditor
                   key={entryIndex}
                   entry={entry}
+                  texts={texts}
                   entryMode={config.entryMode}
                   hasSwitch={config.hasSwitch}
                   labels={config.entryMode === 'tuple' ? tupleLabels : [itemLabel]}
@@ -101,7 +102,7 @@ export default function StructuredListEditor({ field, value, texts, config, onCh
   );
 }
 
-function ListEntryEditor({ entry, entryMode, hasSwitch, labels, minValues, onChange }: { entry: JsonValue; entryMode: EntryMode; hasSwitch?: boolean; labels: string[]; minValues?: number[]; onChange: (value: JsonValue) => void }) {
+function ListEntryEditor({ entry, texts, entryMode, hasSwitch, labels, minValues, onChange }: { entry: JsonValue; texts: I18nTexts; entryMode: EntryMode; hasSwitch?: boolean; labels: string[]; minValues?: number[]; onChange: (value: JsonValue) => void }) {
   if (entryMode === 'tuple') {
     const values = Array.isArray(entry) ? entry : [];
     const numericCount = labels.length;
@@ -119,7 +120,7 @@ function ListEntryEditor({ entry, entryMode, hasSwitch, labels, minValues, onCha
         {hasSwitch && values.length > numericCount && (
           <FormControlLabel
             control={<Switch size="small" checked={Boolean(values[numericCount])} onChange={(event) => onChange([...values.slice(0, numericCount), event.target.checked] as JsonValue)} />}
-            label="启用"
+            label={t(texts, 'button_enable', 'Enable')}
           />
         )}
       </Box>
@@ -131,7 +132,7 @@ function ListEntryEditor({ entry, entryMode, hasSwitch, labels, minValues, onCha
       <Box sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: 1, display: 'grid', gap: 0.75 }}>
         <NumberInput label={labels[0]} value={toNumber(entry[0], 1)} min={1} onChange={(nextValue) => onChange([nextValue, ...(entry.slice(1) as JsonValue[])] as JsonValue)} />
         {hasSwitch && entry.length >= 2 && (
-          <FormControlLabel control={<Switch size="small" checked={Boolean(entry[1])} onChange={(event) => onChange([entry[0], event.target.checked] as JsonValue)} />} label="启用" />
+          <FormControlLabel control={<Switch size="small" checked={Boolean(entry[1])} onChange={(event) => onChange([entry[0], event.target.checked] as JsonValue)} />} label={t(texts, 'button_enable', 'Enable')} />
         )}
       </Box>
     );
@@ -202,9 +203,9 @@ export function PictureListEditor({ field, value, texts, description, onChange }
         const path = typeof item === 'object' && item && !Array.isArray(item) && typeof item.path === 'string' ? item.path : '';
         return (
           <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <TextField size="small" label="path" value={path} onChange={(event) => commit(list.map((current, currentIndex) => (currentIndex === index ? ({ path: event.target.value } as JsonValue) : current)))} sx={{ minWidth: 320 }} />
+            <TextField size="small" label={t(texts, 'text_path', 'Path')} value={path} onChange={(event) => commit(list.map((current, currentIndex) => (currentIndex === index ? ({ path: event.target.value } as JsonValue) : current)))} sx={{ minWidth: 320 }} />
             <Button size="small" variant="outlined" startIcon={<PhotoCameraIcon />} disabled>
-              EDIT
+              {t(texts, 'button_edit', 'Edit')}
             </Button>
             <IconButton color="error" aria-label={`${t(texts, 'button_delete', 'Delete')} ${index + 1}`} onClick={() => commit(list.filter((_, currentIndex) => currentIndex !== index))}>
               <DeleteIcon />

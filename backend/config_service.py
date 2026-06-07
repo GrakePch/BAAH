@@ -347,6 +347,9 @@ FIELD_LABEL_KEYS = {
     "TASK_ACTIVATE": "button_enable",
     "LANGUAGE": "text_language",
     "DARK_MODE": "text_theme",
+    "ENABLE_CRASH_REPORT": "config_crash_report",
+    "SAVE_LOG_TO_FILE": "config_output_log",
+    "SAVE_ERR_CUSTOM_LOG": "config_output_err_log",
 }
 
 

@@ -28,7 +28,7 @@ import {
   useTheme,
 } from '@mui/material';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { api, taskLogStreamUrl } from '../api/client';
 import type { ConfigDetail, ConfigSection, FieldSchema, HealthPayload, JsonValue, TaskStatusItem } from '../api/types';
 import LogPanel from '../components/LogPanel';
@@ -72,6 +72,7 @@ const TASK_SETTING_SECTION_BY_TASK: Record<string, string> = {
 export default function ConfigPanelPage({ defaultView, setMode, notify }: Props) {
   const params = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const paramName = params.name ? decodeURIComponent(params.name) : '';
   const theme = useTheme();
   const fullScreenSettings = useMediaQuery(theme.breakpoints.down('md'));
@@ -204,12 +205,12 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
   const selectConfig = (name: string) => {
     setSelectedName(name);
     setActiveView('profile');
-    navigate(configViewPath('profile', name));
+    navigate(configViewPath('profile', name, location.search));
   };
 
   const changeView = (view: MainView) => {
     setActiveView(view);
-    if (selectedName) navigate(configViewPath(view, selectedName));
+    if (selectedName) navigate(configViewPath(view, selectedName, location.search));
   };
 
   const updateField = (key: string, value: JsonValue) => {
@@ -235,7 +236,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
 
   const run = async (taskName?: string) => {
     if (!selectedName) {
-      notify('Select a profile first');
+      notify(t(uiTexts, 'config_select_profile_first', 'Select a profile first'));
       return;
     }
     await save(true);
@@ -400,7 +401,7 @@ export default function ConfigPanelPage({ defaultView, setMode, notify }: Props)
         </DialogTitle>
         <DialogContent sx={{ p: 0, height: fullScreenSettings ? '100%' : 640, bgcolor: 'background.default' }}>
           {!detail ? (
-            <EmptyState title="Select a profile" />
+            <EmptyState title={t(uiTexts, 'config_select_profile', 'Select a profile')} />
           ) : (
             <Box sx={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '260px minmax(0, 1fr)' } }}>
               <Box sx={{ borderRight: { md: '1px solid' }, borderBottom: { xs: '1px solid', md: 0 }, borderColor: 'divider', overflow: 'auto', bgcolor: 'background.paper' }}>
@@ -618,10 +619,10 @@ function MainSectionView({
     );
   }
   if (!detail) {
-    return <EmptyState title="Select a profile" />;
+    return <EmptyState title={t(texts, 'config_select_profile', 'Select a profile')} />;
   }
   if (!section) {
-    return <EmptyState title="Section not found" />;
+    return <EmptyState title={t(texts, 'config_section_not_found', 'Section not found')} />;
   }
   return (
     <Box sx={{ minHeight: '100%', p: 2.5, display: 'grid', gap: 2, alignContent: 'start' }}>
@@ -717,9 +718,9 @@ function BottomCommandBar({
             },
           }}
         >
-          <Tab value="profile" icon={<InsertDriveFileOutlinedIcon />} iconPosition="start" label={selectedConfigName ? `配置：${selectedConfigName}` : '配置管理'} />
-          <Tab value="daily" icon={<CalendarMonthIcon />} iconPosition="start" label="每日任务" />
-          <Tab value="quick" icon={<BoltIcon />} iconPosition="start" label="快捷任务" />
+          <Tab value="profile" icon={<InsertDriveFileOutlinedIcon />} iconPosition="start" label={selectedConfigName ? `${t(texts, 'config_file', 'Config')}: ${selectedConfigName}` : t(texts, 'config_file', 'Config files')} />
+          <Tab value="daily" icon={<CalendarMonthIcon />} iconPosition="start" label={t(texts, 'setting_daily', 'Daily')} />
+          <Tab value="quick" icon={<BoltIcon />} iconPosition="start" label={t(texts, 'config_quick_call_task', 'Quick')} />
         </Tabs>
       </Box>
 
@@ -794,8 +795,8 @@ function stripConfigExtension(name: string) {
   return name.replace(/\.json$/i, '');
 }
 
-function configViewPath(view: MainView, name: string) {
-  return `/${view}/${encodeURIComponent(name)}`;
+function configViewPath(view: MainView, name: string, search = '') {
+  return `/${view}/${encodeURIComponent(name)}${search}`;
 }
 
 function isTaskActive(task: TaskStatusItem | null) {
@@ -816,7 +817,7 @@ function findTaskSettingSection(taskName: string, sections: ConfigSection[], _te
 function buildSettingsSections(sections: ConfigSection[], texts: I18nTexts): ConfigSection[] {
   const globalSettingsSection: ConfigSection = {
     id: GLOBAL_SETTINGS_SECTION_ID,
-    title: '全局设置',
+    title: t(texts, 'setting_global', 'Global Settings'),
     type: 'basic',
     fields: [],
     softwareFields: ['LANGUAGE', 'DARK_MODE'],

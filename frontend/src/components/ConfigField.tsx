@@ -1,13 +1,15 @@
 import { Box, FormControl, FormControlLabel, InputLabel, MenuItem, Select, Switch, TextField, Typography } from '@mui/material';
 import type { FieldSchema, JsonValue } from '../api/types';
+import { optionLabel, type I18nTexts } from '../i18n';
 
 interface Props {
   field: FieldSchema;
   value: JsonValue | undefined;
+  texts?: I18nTexts;
   onChange: (key: string, value: JsonValue) => void;
 }
 
-export default function ConfigField({ field, value, onChange }: Props) {
+export default function ConfigField({ field, value, texts, onChange }: Props) {
   if (field.type === 'boolean') {
     return (
       <FormControlLabel
@@ -24,7 +26,7 @@ export default function ConfigField({ field, value, onChange }: Props) {
         <Select label={field.label} value={String(value ?? '')} onChange={(event) => onChange(field.key, event.target.value)}>
           {field.options.map((option) => (
             <MenuItem key={option} value={option}>
-              {option}
+              {optionLabel(texts, field.key, option)}
             </MenuItem>
           ))}
         </Select>

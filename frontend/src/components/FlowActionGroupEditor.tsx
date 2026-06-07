@@ -183,10 +183,10 @@ export default function FlowActionGroupEditor({ field, value, texts, onChange }:
           {t(texts, 'button_add', 'Add')}
         </Button>
         <Button startIcon={<SaveIcon />} size="small" variant="outlined" onClick={() => downloadGroup(field.key, group)}>
-          Save
+          {t(texts, 'button_save', 'Save')}
         </Button>
         <Button component="label" startIcon={<UploadFileIcon />} size="small" variant="outlined">
-          Choose File
+          {t(texts, 'button_choose_file', 'Choose File')}
           <input
             hidden
             type="file"
@@ -338,7 +338,7 @@ function ActionEditor({ action, texts, onChange }: { action: ActionNode; texts: 
       )}
       {definition.quickEdit && (
         <Button size="small" variant="outlined" disabled>
-          EDIT
+          {t(texts, 'button_edit', 'Edit')}
         </Button>
       )}
     </Box>

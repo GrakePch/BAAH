@@ -67,11 +67,11 @@ export default function SectionEditor({ section, detail, texts, softwareFields =
         if (structuredField) {
           return structuredField;
         }
-        return <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} />;
+        return <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} />;
       })}
       {section.softwareFields.map((key) => {
         const field = softwareFields.find((candidate) => candidate.key === key) ?? fallbackField(key, detail.softwareConfig[key]);
-        return <ConfigField key={key} field={field} value={detail.softwareConfig[key]} onChange={(fieldKey, value) => onSoftwareChange?.(fieldKey, value)} />;
+        return <ConfigField key={key} field={field} value={detail.softwareConfig[key]} texts={texts} onChange={(fieldKey, value) => onSoftwareChange?.(fieldKey, value)} />;
       })}
     </Box>
   );
@@ -98,9 +98,9 @@ function TaskOrderSectionEditor({
 
   return (
     <Box sx={{ position: 'relative', gridColumn: '1 / -1', display: 'grid', gap: 2, alignItems: 'start' }}>
-      {preCommandField && <ConfigField field={preCommandField} value={detail.config.PRE_COMMAND} onChange={onChange} />}
+      {preCommandField && <ConfigField field={preCommandField} value={detail.config.PRE_COMMAND} texts={texts} onChange={onChange} />}
       <TaskOrderList taskOrder={detail.config.TASK_ORDER} taskActivate={detail.config.TASK_ACTIVATE} taskOptions={detail.schema.taskOptions ?? []} texts={texts} onChange={onChange} onOpenTaskSettings={onOpenTaskSettings} canOpenTaskSettings={canOpenTaskSettings} />
-      {postCommandField && <ConfigField field={postCommandField} value={detail.config.POST_COMMAND} onChange={onChange} />}
+      {postCommandField && <ConfigField field={postCommandField} value={detail.config.POST_COMMAND} texts={texts} onChange={onChange} />}
     </Box>
   );
 }

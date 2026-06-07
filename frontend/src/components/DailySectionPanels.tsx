@@ -94,11 +94,11 @@ export function TimetablePanel({ detail, section, texts, onChange, hideTitle = f
   return (
     <Box sx={{ display: 'grid', gap: 1.5 }}>
       {!hideTitle && <SectionTitle title={section.title} />}
-      {smartField && <ConfigField field={smartField} value={detail.config.SMART_TIMETABLE} onChange={onChange} />}
+      {smartField && <ConfigField field={smartField} value={detail.config.SMART_TIMETABLE} texts={texts} onChange={onChange} />}
       {smart ? (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}>
           {normalFields.map((field) => (
-            <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} />
+            <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} />
           ))}
           {picField && <PictureListEditor field={picField} value={detail.config.TIMETABLE_SPECIAL_STUDENT_PIC} texts={texts} description={t(texts, 'config_timetable_special_student_pic_desc', '')} onChange={onChange} />}
         </Box>
@@ -125,12 +125,12 @@ export function OneClickRaidPanel({ detail, section, texts, onChange, hideTitle 
       {!hideTitle && <SectionTitle title={section.title} />}
       {section.fields.map((field) => {
         if (field.key === 'DO_ONE_CLICK_RAID_ONLY_DURING_NORMAL_TRIPLE' || field.key === 'DO_ONE_CLICK_RAID_ONLY_DURING_HARD_TRIPLE') {
-          return duringEvent ? <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} /> : null;
+          return duringEvent ? <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} /> : null;
         }
         if (field.key === 'ONE_CLICK_RAID') {
           return <StructuredListEditor key={field.key} field={field} value={detail.config[field.key]} texts={texts} config={LIST_CONFIGS.ONE_CLICK_RAID} onChange={onChange} />;
         }
-        return <ConfigField key={field.key} field={field} value={detail.config[field.key]} onChange={onChange} />;
+        return <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} />;
       })}
     </Box>
   );
@@ -155,9 +155,9 @@ function ShopBlock({ title, prefix, detail, section, texts, onChange }: { title:
         {title}
       </Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', xl: '1fr 1fr' }, gap: 2 }}>
-        {switchField && <ConfigField field={switchField} value={detail.config[switchField.key]} onChange={onChange} />}
-        {refreshField && <ConfigField field={refreshField} value={detail.config[refreshField.key]} onChange={onChange} />}
-        {buyAllField && <ConfigField field={buyAllField} value={detail.config[buyAllField.key]} onChange={onChange} />}
+        {switchField && <ConfigField field={switchField} value={detail.config[switchField.key]} texts={texts} onChange={onChange} />}
+        {refreshField && <ConfigField field={refreshField} value={detail.config[refreshField.key]} texts={texts} onChange={onChange} />}
+        {buyAllField && <ConfigField field={buyAllField} value={detail.config[buyAllField.key]} texts={texts} onChange={onChange} />}
       </Box>
       {!buyAll && listField && <StructuredListEditor field={listField} value={detail.config[prefix]} texts={texts} config={LIST_CONFIGS[prefix]} onChange={onChange} />}
     </Box>

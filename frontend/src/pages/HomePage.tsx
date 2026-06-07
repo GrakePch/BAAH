@@ -20,7 +20,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { Link as RouterLink } from 'react-router';
+import { Link as RouterLink, useLocation } from 'react-router';
 import { api } from '../api/client';
 import type { HealthPayload, JsonValue } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
@@ -31,6 +31,7 @@ interface Props {
 }
 
 export default function HomePage({ setMode, notify }: Props) {
+  const location = useLocation();
   const [health, setHealth] = useState<HealthPayload | null>(null);
   const [configs, setConfigs] = useState<string[]>([]);
   const [softwareConfig, setSoftwareConfig] = useState<Record<string, JsonValue>>({});
@@ -159,7 +160,7 @@ export default function HomePage({ setMode, notify }: Props) {
             >
               <Typography sx={{ fontWeight: 650 }}>{config}</Typography>
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Button component={RouterLink} to={`/profile/${encodeURIComponent(config)}`} variant="contained" size="small">
+                <Button component={RouterLink} to={{ pathname: `/profile/${encodeURIComponent(config)}`, search: location.search }} variant="contained" size="small">
                   {t(texts, 'button_show', 'Open')}
                 </Button>
                 <Button size="small" startIcon={<ContentCopyIcon />} onClick={() => setCopySource(config)}>
