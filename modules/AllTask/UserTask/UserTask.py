@@ -9,7 +9,6 @@ from modules.AllTask.SubTask.ExecCode import ExecCode
 
 from modules.utils import click, swipe, match, page_pic, button_pic, popup_pic, sleep, ocr_area, config, screenshot, match_pixel, istr, CN, EN, JP
 from modules.utils.log_utils import logging
-from define_actions import FlowActionGroup
 
 class UserTask(Task):
     """
@@ -32,6 +31,7 @@ class UserTask(Task):
     def _do_action_def_obj(self):
         """使用action obj执行对象化任务"""
         content = config.userconfigdict["OBJ_USER_DEFINE_TASK"]
+        from define_actions import FlowActionGroup
         flowaction = FlowActionGroup().load_from_dict(content)
         success = flowaction.run_flow()
         return Task.STATUS_SUCCESS if success else Task.STATUS_ERROR

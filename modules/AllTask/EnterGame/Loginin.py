@@ -13,7 +13,6 @@ from modules.utils import click, swipe, match, page_pic, button_pic, popup_pic, 
 
 from modules.AllTask.EnterGame.GameUpdate import GameUpdate
 
-from define_actions import FlowActionGroup
 # =====
 
 class Loginin(Task):
@@ -206,6 +205,7 @@ class Loginin(Task):
             if config.userconfigdict["USE_OBJ_FLOW_WHEN_LOGIN"]:
                 action_flow_on_login = config.userconfigdict.get("OBJ_FLOW_WHEN_LOGIN")
                 if action_flow_on_login:
+                    from define_actions import FlowActionGroup
                     action_flow_on_login = FlowActionGroup().load_from_dict(action_flow_on_login)
                     record_start_time = time.time()
                     action_flow_on_login.run_flow()
