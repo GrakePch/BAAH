@@ -21,8 +21,10 @@ from .config_service import (
     health_payload,
     list_configs,
     rename_config,
+    resolve_user_storage_image,
     save_config,
     save_software_config,
+    screencut_config_image,
 )
 from .task_service import task_log_hub
 
@@ -87,6 +89,14 @@ def create_app() -> FastAPI:
     @app.put("/api/configs/{name}")
     def api_save_config(name: str, payload: dict[str, Any]) -> dict[str, Any]:
         return save_config(name, payload)
+
+    @app.post("/api/configs/{name}/screencut")
+    def api_screencut_config_image(name: str) -> dict[str, Any]:
+        return screencut_config_image(name)
+
+    @app.get("/api/user-storage/image")
+    def api_user_storage_image(path: str):
+        return FileResponse(resolve_user_storage_image(path))
 
     @app.get("/api/software-config")
     def api_get_software_config() -> dict[str, Any]:

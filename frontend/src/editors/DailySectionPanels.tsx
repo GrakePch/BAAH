@@ -100,7 +100,7 @@ export function TimetablePanel({ detail, section, texts, onChange, hideTitle = f
           {normalFields.map((field) => (
             <ConfigField key={field.key} field={field} value={detail.config[field.key]} texts={texts} onChange={onChange} />
           ))}
-          {picField && <PictureListEditor field={picField} value={detail.config.TIMETABLE_SPECIAL_STUDENT_PIC} texts={texts} description={t(texts, 'config_timetable_special_student_pic_desc', '')} onChange={onChange} />}
+          {picField && <PictureListEditor configName={detail.name} field={picField} value={detail.config.TIMETABLE_SPECIAL_STUDENT_PIC} texts={texts} description={t(texts, 'config_timetable_special_student_pic_desc', '')} onChange={onChange} />}
         </Box>
       ) : (
         taskField && <StructuredListEditor field={taskField} value={detail.config.TIMETABLE_TASK} texts={texts} config={LIST_CONFIGS.TIMETABLE_TASK} onChange={onChange} />

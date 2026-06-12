@@ -39,6 +39,7 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ config, softwareConfig }),
     }),
+  screencutConfigImage: (name: string) => request<{ path: string }>(`/api/configs/${encodeURIComponent(name)}/screencut`, { method: 'POST' }),
   getSoftwareConfig: () => request<SoftwareConfigDetail>('/api/software-config'),
   saveSoftwareConfig: (softwareConfig: Record<string, JsonValue>) =>
     request<SoftwareConfigDetail>('/api/software-config', {
@@ -60,6 +61,10 @@ export const api = {
     request<{ tasks: TaskStatusItem[] }>(configName ? `/api/tasks/status?configName=${encodeURIComponent(configName)}` : '/api/tasks/status'),
   taskLogs: (configName: string) => request<{ configName: string; logs: string[] }>(`/api/tasks/logs/${encodeURIComponent(configName)}`),
 };
+
+export function userStorageImageUrl(path: string): string {
+  return `${API_BASE_URL}/api/user-storage/image?path=${encodeURIComponent(path)}`;
+}
 
 export function taskLogStreamUrl(configName: string): string {
   return `${API_BASE_URL}/api/tasks/logs/${encodeURIComponent(configName)}/stream`;

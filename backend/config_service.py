@@ -11,6 +11,7 @@ from modules.configs.MyConfig import MyConfigger
 from modules.configs.defaultSettings import defaultSoftwareDict, defaultUserDict
 from modules.configs.settingMaps import server2activity, server2pic, server2respond
 from modules.AllTask.myAllTask import task_instances_map
+from modules.utils import connect_to_device, screen_shot_to_global, screencut_tool
 
 from .security import normalize_config_name, normalize_language, safe_config_path
 
@@ -279,7 +280,7 @@ FIELD_LABEL_KEYS = {
     "TIMETABLE_WEIGHT_OF_REWARD": "config_weight_of_rewards",
     "TIMETABLE_WEIGHT_OF_HEART": "config_weight_of_hearts",
     "TIMETABLE_WEIGHT_OF_LOCK": "config_weight_of_lock",
-    "TIMETABLE_SPECIAL_STUDENT_PIC": "task_timetable",
+    "TIMETABLE_SPECIAL_STUDENT_PIC": "config_timetable_special_student_pic",
     "CRAFT_TIMES": "config_craft_max_times",
     "CRAFT_USE_QUICK": "config_use_quick_craft",
     "SHOP_NORMAL_SWITCH": "config_shop_normal_switch",
@@ -451,6 +452,50 @@ def save_config(name: str, data: dict[str, Any]) -> dict[str, Any]:
         config.softwareconfigdict.update(data["softwareConfig"])
         config.save_software_config()
     return get_config(file_name)
+
+
+def screencut_config_image(name: str) -> dict[str, Any]:
+    file_name = normalize_config_name(name)
+    if file_name not in list_configs():
+        raise HTTPException(status_code=404, detail={"code": "config_not_found", "message": "Config not found", "details": {"name": file_name}})
+    config = _new_config()
+    config.parse_user_config(file_name)
+    try:
+        connect_to_device(use_config=config)
+        screen_shot_to_global(use_config=config, output_png=True)
+        image_path = screencut_tool(
+            left_click=True,
+            right_click=False,
+            img_path=config.userconfigdict["SCREENSHOT_NAME"],
+            quick_return=True,
+            save_folder_path=config.USER_STORAGE_FOLDER,
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={"code": "screencut_failed", "message": str(exc) or "Screencut failed", "details": {}},
+        ) from exc
+    if not image_path:
+        raise HTTPException(status_code=500, detail={"code": "screencut_empty", "message": "No image was selected", "details": {}})
+    return {"path": image_path}
+
+
+def resolve_user_storage_image(image_path: str) -> Path:
+    if not image_path:
+        raise HTTPException(status_code=400, detail={"code": "missing_image_path", "message": "Image path is required", "details": {}})
+
+    root = (Path.cwd() / MyConfigger.USER_STORAGE_FOLDER).resolve()
+    raw_path = Path(image_path)
+    candidates = [raw_path.resolve()] if raw_path.is_absolute() else [(Path.cwd() / raw_path).resolve(), (root / raw_path).resolve()]
+
+    for candidate in candidates:
+        try:
+            if os.path.commonpath([str(root), str(candidate)]) == str(root) and candidate.is_file():
+                return candidate
+        except ValueError:
+            continue
+
+    raise HTTPException(status_code=404, detail={"code": "image_not_found", "message": "Image not found", "details": {"path": image_path}})
 
 
 def get_software_config() -> dict[str, Any]:

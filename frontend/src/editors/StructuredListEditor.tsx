@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
-import { Box, Button, FormControlLabel, IconButton, Switch, TextField, Typography } from '@mui/material';
+import { Box, Button, CircularProgress, FormControlLabel, IconButton, Switch, TextField, Typography } from '@mui/material';
+import { api, userStorageImageUrl } from '../api/client';
 import type { FieldSchema, JsonValue } from '../api/types';
 import { t, type I18nTexts } from '../i18n';
 
@@ -176,6 +178,7 @@ function toNumber(value: JsonValue | undefined, fallback: number): number {
 }
 
 interface PictureListProps {
+  configName: string;
   field: FieldSchema;
   value: JsonValue | undefined;
   texts: I18nTexts;
@@ -183,9 +186,26 @@ interface PictureListProps {
   onChange: (key: string, value: JsonValue) => void;
 }
 
-export function PictureListEditor({ field, value, texts, description, onChange }: PictureListProps) {
+export function PictureListEditor({ configName, field, value, texts, description, onChange }: PictureListProps) {
   const list = Array.isArray(value) ? value : [];
+  const [cuttingIndex, setCuttingIndex] = useState<number | null>(null);
+  const [error, setError] = useState('');
   const commit = (next: JsonValue[]) => onChange(field.key, next as JsonValue);
+  const updatePath = (index: number, path: string) => {
+    commit(list.map((current, currentIndex) => (currentIndex === index ? ({ path } as JsonValue) : current)));
+  };
+  const screencut = async (index: number) => {
+    setError('');
+    setCuttingIndex(index);
+    try {
+      const result = await api.screencutConfigImage(configName);
+      updatePath(index, result.path);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setCuttingIndex(null);
+    }
+  };
 
   return (
     <Box sx={{ gridColumn: '1 / -1', display: 'grid', gap: 1 }}>
@@ -199,13 +219,39 @@ export function PictureListEditor({ field, value, texts, description, onChange }
           </Typography>
         )}
       </Box>
+      {error && (
+        <Typography variant="body2" color="error">
+          {error}
+        </Typography>
+      )}
       {list.map((item, index) => {
         const path = typeof item === 'object' && item && !Array.isArray(item) && typeof item.path === 'string' ? item.path : '';
         return (
-          <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-            <TextField size="small" label={t(texts, 'text_path', 'Path')} value={path} onChange={(event) => commit(list.map((current, currentIndex) => (currentIndex === index ? ({ path: event.target.value } as JsonValue) : current)))} sx={{ minWidth: 320 }} />
-            <Button size="small" variant="outlined" startIcon={<PhotoCameraIcon />} disabled>
-              {t(texts, 'button_edit', 'Edit')}
+          <Box key={index} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, p: 1, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '96px 1fr auto auto' }, alignItems: 'center', gap: 1 }}>
+            <Box
+              component={path ? 'img' : 'div'}
+              src={path ? userStorageImageUrl(path) : undefined}
+              alt=""
+              sx={{
+                width: 96,
+                height: 72,
+                borderRadius: 1,
+                border: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'action.hover',
+                objectFit: 'contain',
+                display: 'block',
+              }}
+            />
+            <TextField size="small" label={t(texts, 'text_path', 'Path')} value={path} onChange={(event) => updatePath(index, event.target.value)} sx={{ minWidth: { xs: 0, md: 320 } }} />
+            <Button
+              size="small"
+              variant="outlined"
+              startIcon={cuttingIndex === index ? <CircularProgress size={16} /> : <PhotoCameraIcon />}
+              disabled={cuttingIndex !== null}
+              onClick={() => void screencut(index)}
+            >
+              {t(texts, 'text_screenshot', 'Screenshot')}
             </Button>
             <IconButton color="error" aria-label={`${t(texts, 'button_delete', 'Delete')} ${index + 1}`} onClick={() => commit(list.filter((_, currentIndex) => currentIndex !== index))}>
               <DeleteIcon />
