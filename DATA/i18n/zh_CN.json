@@ -233,6 +233,7 @@
     "config_select_profile": "请选择配置文件",
     "config_select_profile_first": "请先选择配置文件",
     "config_section_not_found": "未找到设置分区",
+    "config_timetable_special_student_pic_desc": "给课程表教室九宫格弹窗里的学生头像截图来添加你希望在课程表中优先点击的学生（注意只接取头像上半部分就行）。下面每个学生对应一张截图，这些学生所在的教室会以权重300被优先点击",
 
     "config_server_jp":"日服",
     "config_server_cn":"国服官服",
